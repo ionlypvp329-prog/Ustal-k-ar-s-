@@ -3,1065 +3,861 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Ustalar Çarşısı — İnteraktif Zanaat Oyunu</title>
+  <title>Ustalar Çarşısı — Ustalık Sınavı</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Cinzel (Display/Ottoman feel) & Inter (Body legibility) -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --brass: #c89d4c;
-      --brass-light: #f0cf82;
-      --brass-dark: #8a6220;
-      --petrol: #0f3a42;
-      --petrol-dark: #082328;
-      --walnut: #2b1b11;
-      --walnut-light: #432b1c;
-      --parchment: #f6eedc;
-      --parchment-dark: #e6d4b3;
-      --ink: #2b2118;
+      --brass: #d4a64a;
+      --brass-bright: #f5d88a;
+      --brass-dark: #875e1c;
+      --petrol: #0e3d46;
+      --petrol-deep: #061f24;
+      --walnut: #24160e;
+      --parchment: #f8f1e1;
+      --parchment-deep: #e7d5b2;
+      --ink: #271d14;
+      --crimson: #8f1d21;
+      --emerald: #0f6b4b;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    html {
-      overflow-x: hidden;
-      -webkit-text-size-adjust: 100%;
-    }
+    html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
 
     body {
       margin: 0;
       font-family: 'Inter', sans-serif;
-      font-size: clamp(0.875rem, 1.6vw, 1rem);
-      color: #f5ebd6;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(232, 179, 82, 0.24) 0%, rgba(232, 179, 82, 0.05) 38%, transparent 72%),
-        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 36px),
-        linear-gradient(180deg, #1b1511 0%, #241c17 45%, #16110e 100%);
+      color: #f6ecd7;
       min-height: 100vh;
       min-height: 100dvh;
       overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(244, 198, 96, 0.28) 0%, rgba(212, 166, 74, 0.06) 42%, transparent 72%),
+        radial-gradient(circle at 12% 88%, rgba(14, 61, 70, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(143, 29, 33, 0.22) 0%, transparent 45%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 48px),
+        linear-gradient(180deg, #16110e 0%, #201813 50%, #120e0b 100%);
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
       padding-bottom: env(safe-area-inset-bottom);
     }
 
-    .font-title {
-      font-family: 'Cinzel', serif;
-      letter-spacing: 0.03em;
-    }
+    .font-title { font-family: 'Cinzel', serif; letter-spacing: 0.03em; }
 
-    /* Touch-friendly interaction baseline (48px+ targets) */
-    button, a, input, [role="button"] {
-      touch-action: manipulation;
-    }
-
-    button {
-      min-height: 48px;
-    }
-
-    /* Warm golden sunbeams streaming from vaulted arches */
+    /* Sunbeam & Dust Atmosferi */
     .sunbeams {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       background:
-        conic-gradient(from 155deg at 50% -15%, transparent 0deg, rgba(245, 200, 108, 0.09) 14deg, transparent 28deg, rgba(245, 200, 108, 0.06) 44deg, transparent 58deg);
-      animation: beamSway 14s ease-in-out infinite alternate;
+        conic-gradient(from 152deg at 50% -18%, transparent 0deg, rgba(245, 204, 112, 0.14) 12deg, transparent 26deg, rgba(245, 204, 112, 0.1) 42deg, transparent 58deg);
+      animation: beamDrift 16s ease-in-out infinite alternate;
+    }
+    @keyframes beamDrift {
+      from { transform: rotate(-1.5deg); opacity: 0.8; }
+      to { transform: rotate(1.5deg); opacity: 1; }
     }
 
-    @keyframes beamSway {
-      0% { transform: translateX(-1.5%) scale(1.02); opacity: 0.72; }
-      100% { transform: translateX(1.5%) scale(1.05); opacity: 1; }
+    .dust-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .dust-mote {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 232, 160, 0.95) 0%, rgba(212, 166, 74, 0) 70%);
+      animation: moteFloat linear infinite;
+      opacity: 0;
+    }
+    @keyframes moteFloat {
+      0% { transform: translateY(24px) translateX(0); opacity: 0; }
+      20% { opacity: 0.78; }
+      80% { opacity: 0.65; }
+      100% { transform: translateY(-100px) translateX(26px); opacity: 0; }
     }
 
-    /* Parchment Card */
-    .parchment-card {
+    /* Parşömen Kart */
+    .parchment-panel {
+      position: relative;
       background:
-        radial-gradient(circle at 20% 15%, rgba(255,255,255,0.48), transparent 55%),
-        linear-gradient(160deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+        radial-gradient(circle at 18% 12%, rgba(255,255,255,0.6), transparent 55%),
+        linear-gradient(155deg, var(--parchment) 0%, var(--parchment-deep) 100%);
       color: var(--ink);
       border: 2px solid var(--brass);
       box-shadow:
-        0 18px 45px rgba(0, 0, 0, 0.55),
-        inset 0 0 0 3px rgba(155, 114, 48, 0.22),
-        inset 0 0 40px rgba(128, 92, 38, 0.14);
+        0 24px 60px rgba(0, 0, 0, 0.62),
+        inset 0 0 0 3px rgba(135, 94, 28, 0.22),
+        inset 0 0 46px rgba(135, 94, 28, 0.14);
+    }
+    .parchment-panel::before,
+    .parchment-panel::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: rgba(135, 94, 28, 0.6);
+      pointer-events: none;
+    }
+    .parchment-panel::before {
+      top: 10px; left: 10px;
+      border-top: 2.5px solid; border-left: 2.5px solid;
+      border-top-left-radius: 6px;
+    }
+    .parchment-panel::after {
+      bottom: 10px; right: 10px;
+      border-bottom: 2.5px solid; border-right: 2.5px solid;
+      border-bottom-right-radius: 6px;
     }
 
-    /* Walnut Wood Plaque / Arched Sign Card */
-    .arch-card {
-      background: linear-gradient(180deg, var(--walnut-light) 0%, var(--walnut) 100%);
-      border: 2px solid var(--brass);
-      border-radius: 999px 999px 18px 18px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.48), inset 0 0 18px rgba(0,0,0,0.45);
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-    }
-
-    .arch-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--brass-light);
-      box-shadow: 0 18px 34px rgba(0,0,0,0.6), 0 0 22px rgba(240, 207, 130, 0.22);
-    }
-
-    .arch-card:active {
-      transform: scale(0.98);
-      border-color: var(--brass-light);
-    }
-
-    .arch-card.completed {
-      border-color: #e9c46a;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.5), 0 0 16px rgba(233, 196, 106, 0.28);
-    }
-
-    /* Antique Brass Button */
-    .btn-brass {
-      background: linear-gradient(180deg, #e7c067 0%, #b88732 100%);
-      color: #21160b;
-      border: 1px solid #f7df9d;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.55);
-      transition: transform 0.15s ease, filter 0.15s ease;
-      min-height: 48px;
-    }
-    .btn-brass:hover { filter: brightness(1.07); transform: translateY(-1px); }
-    .btn-brass:active { transform: scale(0.98); }
-
-    /* Petrol Green Button */
-    .btn-petrol {
-      background: linear-gradient(180deg, #16515b 0%, #0b2e35 100%);
-      color: #f6eedc;
-      border: 1px solid var(--brass);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-      transition: transform 0.15s ease, filter 0.15s ease;
-      min-height: 48px;
-    }
-    .btn-petrol:hover { filter: brightness(1.12); transform: translateY(-1px); }
-    .btn-petrol:active { transform: scale(0.98); }
-
-    /* Option Button */
-    .opt-btn {
-      min-height: 52px;
-      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-    }
-    .opt-btn:hover:not(:disabled) {
-      border-color: var(--petrol);
-      transform: translateY(-2px);
-    }
-    .opt-btn:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    /* Sticky Compact Header with safe-area */
-    header.site-header {
+    /* Header */
+    .site-header {
       padding-top: env(safe-area-inset-top);
-      background: linear-gradient(90deg, #082227 0%, #0f3a42 50%, #082227 100%);
+      background: linear-gradient(90deg, #051c20 0%, #0e3d46 50%, #051c20 100%);
+      backdrop-filter: blur(8px);
     }
 
-    /* Fluid clamp() headings */
-    .heading-hero {
-      font-size: clamp(1.45rem, 4.4vw, 2.35rem);
-      line-height: 1.2;
-    }
-    .heading-section {
-      font-size: clamp(1.3rem, 3.6vw, 1.9rem);
-      line-height: 1.25;
-    }
-    .body-fluid {
-      font-size: clamp(0.875rem, 1.8vw, 1rem);
-      line-height: 1.6;
-    }
+    /* Buttons */
+    button { min-height: 46px; touch-action: manipulation; }
 
-    /* Responsive 5-Craft Grid */
-    .craft-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 1.15rem;
+    .btn-brass {
+      background: linear-gradient(180deg, #f3d782 0%, #c18e35 100%);
+      color: #1f140a;
+      border: 1px solid #fff0be;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.7);
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.2s ease;
     }
+    .btn-brass:hover:not(:disabled) {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45), 0 0 18px rgba(243, 215, 130, 0.35);
+    }
+    .btn-brass:active:not(:disabled) { transform: scale(0.98); }
 
-    @media (max-width: 1024px) {
-      .craft-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1rem;
-      }
+    .btn-petrol {
+      background: linear-gradient(180deg, #165661 0%, #0a2e35 100%);
+      color: #f8f1e1;
+      border: 1px solid var(--brass);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.36);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-petrol:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-petrol:active:not(:disabled) { transform: scale(0.98); }
+
+    /* Arched Workshop Cards */
+    .craft-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(46, 31, 20, 0.96) 0%, rgba(28, 18, 12, 0.98) 100%);
+      border: 2px solid rgba(212, 166, 74, 0.72);
+      border-radius: 90px 90px 18px 18px;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.52), inset 0 2px 18px rgba(245, 216, 138, 0.08);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .craft-card:hover {
+      transform: translateY(-4px);
+      border-color: #f5d88a;
+      box-shadow: 0 20px 42px rgba(0,0,0,0.6), 0 0 22px rgba(212, 166, 74, 0.22);
+    }
+    .craft-card.done {
+      border-color: #34d399;
+      background: linear-gradient(180deg, rgba(16, 54, 46, 0.96) 0%, rgba(10, 32, 28, 0.98) 100%);
     }
 
     @media (max-width: 640px) {
-      .craft-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem;
-      }
-      .arch-card {
-        border-radius: 64px 64px 16px 16px;
-        padding: 1.15rem 0.75rem 1rem !important;
-      }
-      .cert-frame {
-        padding: 1.5rem 1.15rem !important;
-        outline-offset: -6px;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .craft-grid {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-      }
-      .arch-card {
-        border-radius: 18px;
+      .craft-card {
+        border-radius: 20px;
         flex-direction: row !important;
         text-align: left !important;
         align-items: center !important;
-        gap: 0.85rem;
-        padding: 0.85rem 1rem !important;
-      }
-      .arch-card .craft-card-badge {
-        margin-bottom: 0 !important;
-        width: 3.25rem !important;
-        height: 3.25rem !important;
-        flex-shrink: 0;
-      }
-      .arch-card .craft-card-meta {
-        flex: 1;
-        min-width: 0;
-      }
-      .arch-card .craft-card-action {
-        margin-top: 0 !important;
-        flex-shrink: 0;
+        padding: 1rem !important;
+        gap: 0.9rem;
       }
     }
 
-    /* Seal octagon & stamp animation */
-    .seal-slot {
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+    /* Animations */
+    .screen-in {
+      animation: screenIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .seal-pop {
-      animation: sealStamp 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: sealPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @keyframes sealStamp {
-      0% { transform: scale(2.1) rotate(-18deg); opacity: 0; }
-      65% { transform: scale(0.92) rotate(4deg); opacity: 1; }
+    @keyframes sealPop {
+      0% { transform: scale(2.1) rotate(-20deg); opacity: 0; }
+      65% { transform: scale(0.9) rotate(4deg); opacity: 1; }
       100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
 
-    /* Screen transition */
-    .screen-enter {
-      animation: fadeUp 0.4s ease forwards;
+    .shake {
+      animation: shakeAnim 0.42s ease;
     }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
     }
 
-    /* Wrought-iron lantern glow */
     .lantern-lit {
-      filter: drop-shadow(0 0 18px rgba(255, 204, 82, 0.92));
-      animation: flameFlicker 2.4s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 18px rgba(255, 206, 84, 0.95));
+      animation: flicker 2.2s ease-in-out infinite alternate;
     }
-    @keyframes flameFlicker {
-      0% { filter: drop-shadow(0 0 14px rgba(255, 198, 70, 0.78)); }
-      100% { filter: drop-shadow(0 0 26px rgba(255, 214, 102, 1)); }
+    @keyframes flicker {
+      from { filter: drop-shadow(0 0 14px rgba(255, 196, 70, 0.78)); }
+      to { filter: drop-shadow(0 0 26px rgba(255, 220, 110, 1)); }
     }
 
-    /* Certificate frame */
     .cert-frame {
-      position: relative;
       border: 3px solid var(--brass);
-      outline: 2px solid #8c6626;
+      outline: 2px solid #8a6422;
       outline-offset: -10px;
     }
 
-    /* Print styling for Master Certificate */
-    @media print {
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        padding: 0 !important;
-      }
-      .no-print, .sunbeams, header, footer {
-        display: none !important;
-      }
-      main {
-        padding: 0 !important;
-        max-width: 100% !important;
-      }
-      .parchment-card {
-        box-shadow: none !important;
-        border: 3px solid #9a7029 !important;
-        margin: 0 auto !important;
-        width: 100% !important;
-        padding: 2rem !important;
-      }
+    /* Timer pulse when low */
+    .timer-urgent {
+      color: #b91c1c !important;
+      animation: pulseUrgent 0.6s ease-in-out infinite alternate;
+    }
+    @keyframes pulseUrgent {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
     }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
-  <!-- Ambient golden sunbeam layer -->
+<body class="flex flex-col">
   <div class="sunbeams"></div>
+  <div id="dust-layer" class="dust-layer"></div>
 
-  <!-- Sticky Compact Header -->
-  <header class="site-header sticky top-0 z-40 w-full border-b-2 border-[#c89d4c]/70 shadow-lg no-print">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-[#c89d4c] bg-[#2b1b11] flex items-center justify-center shrink-0 shadow">
-          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#f0cf82]" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2L14.8 8.2L21.5 9L16.5 13.5L17.9 20.2L12 16.8L6.1 20.2L7.5 13.5L2.5 9L9.2 8.2L12 2Z"/>
+  <!-- Sticky Top HUD -->
+  <header class="site-header sticky top-0 z-40 border-b-2 border-[#d4a64a]/70 shadow-xl">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-full border-2 border-[#d4a64a] bg-[#24160e] flex items-center justify-center shrink-0 shadow">
+          <svg class="w-5 h-5 text-[#f5d88a]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.9 8.1L21.6 9L16.7 13.6L18 20.3L12 17L6 20.3L7.3 13.6L2.4 9L9.1 8.1L12 2Z"/>
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="font-title text-sm sm:text-base font-bold text-[#f0cf82] leading-tight truncate">Ustalar Çarşısı</h1>
-          <p id="header-screen-name" class="text-[11px] sm:text-xs text-[#d9ccb2] truncate">Karşılama • Lonca Girişi</p>
+          <h1 class="font-title text-sm sm:text-base font-bold text-[#f5d88a] leading-tight truncate">Ustalar Çarşısı</h1>
+          <p id="hud-stage" class="text-[11px] text-[#d9ccb2] truncate">Lonca Girişi</p>
         </div>
       </div>
 
-      <!-- Seal Counter & Audio Toggles -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <div class="flex items-center gap-1.5 sm:gap-2 bg-[#061b1f]/85 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#c89d4c]/60">
-          <span id="seal-count-label" class="text-[11px] sm:text-xs font-semibold text-[#f0cf82]">0/5</span>
-          <div id="header-seals" class="flex items-center gap-1"></div>
+      <!-- Center Stats (Lives + Score + Seals) -->
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <!-- Lives -->
+        <div id="hud-lives" class="flex items-center gap-1 bg-[#041619]/90 px-2.5 py-1.5 rounded-full border border-[#d4a64a]/50" title="Kalan Hak">
+        </div>
+        <!-- Score -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-[#041619]/90 px-3 py-1.5 rounded-full border border-[#d4a64a]/50 text-xs font-bold text-[#f5d88a]">
+          <span>★</span>
+          <span id="hud-score">0</span>
+        </div>
+        <!-- Seals -->
+        <div class="flex items-center gap-1.5 bg-[#041619]/90 px-2.5 py-1.5 rounded-full border border-[#d4a64a]/50 text-xs font-bold text-[#f5d88a]">
+          <span id="hud-seals">0/5</span>
         </div>
 
-        <button id="music-toggle" type="button" onclick="toggleMusic()" title="Osmanlı Müziğini Aç / Kapat" aria-label="Müziği Aç veya Kapat"
-          class="h-12 px-2.5 sm:px-3 rounded-full border border-[#c89d4c]/70 bg-[#2b1b11]/90 text-[#f0cf82] hover:bg-[#3e281a] active:scale-95 flex items-center gap-1.5 justify-center transition cursor-pointer shrink-0">
-          <svg id="music-icon-on" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18V5l12-2v13"></path>
-            <circle cx="6" cy="18" r="3"></circle>
-            <circle cx="18" cy="16" r="3"></circle>
+        <!-- Music Toggle -->
+        <button id="btn-music" type="button" onclick="toggleMusic()" aria-label="Müziği Aç veya Kapat"
+          class="w-11 h-11 min-h-[44px] rounded-full border border-[#d4a64a]/70 bg-[#24160e] text-[#f5d88a] hover:bg-[#3a2518] flex items-center justify-center cursor-pointer transition">
+          <svg id="icon-music-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
           </svg>
-          <svg id="music-icon-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18V5l12-2v13"></path>
-            <circle cx="6" cy="18" r="3"></circle>
-            <circle cx="18" cy="16" r="3"></circle>
-            <line x1="2" y1="2" x2="22" y2="22"></line>
+          <svg id="icon-music-off" class="w-4 h-4 hidden opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle><line x1="2" y1="2" x2="22" y2="22"></line>
           </svg>
-          <span class="hidden sm:inline text-[11px] font-semibold">Müzik</span>
         </button>
 
-        <button id="sound-toggle" type="button" onclick="toggleSound()" title="Ses Efektlerini Aç / Kapat" aria-label="Ses Efektlerini Aç veya Kapat"
-          class="w-12 h-12 rounded-full border border-[#c89d4c]/70 bg-[#2b1b11]/90 text-[#f0cf82] hover:bg-[#3e281a] active:scale-95 flex items-center justify-center transition cursor-pointer shrink-0">
-          <svg id="sound-icon-on" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <!-- SFX Toggle -->
+        <button id="btn-sfx" type="button" onclick="toggleSfx()" aria-label="Ses Efektlerini Aç veya Kapat"
+          class="w-11 h-11 min-h-[44px] rounded-full border border-[#d4a64a]/70 bg-[#24160e] text-[#f5d88a] hover:bg-[#3a2518] flex items-center justify-center cursor-pointer transition">
+          <svg id="icon-sfx-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
-          <svg id="sound-icon-off" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg id="icon-sfx-off" class="w-4 h-4 hidden opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
+            <line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line>
           </svg>
         </button>
       </div>
     </div>
+    <div class="w-full h-1 bg-[#041619]">
+      <div id="hud-progress" class="h-full bg-gradient-to-r from-[#b5832c] via-[#f5d88a] to-[#e6be63] transition-all duration-500" style="width:0%"></div>
+    </div>
   </header>
 
-  <!-- Main Content Container -->
+  <!-- Main Stage -->
   <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-9 flex flex-col justify-center">
-    <div id="app-container" class="w-full"></div>
+    <div id="app" class="w-full"></div>
   </main>
 
-  <!-- Subtle Footer -->
-  <footer class="no-print relative z-10 text-center py-4 px-4 text-xs text-[#cbb893]/75">
-    Tarihi Kapalı Çarşı atmosferinde kültürel miras ve geleneksel zanaat keşif oyunu
+  <footer class="relative z-10 text-center py-4 px-4 text-xs text-[#cbb893]/70">
+    Tarihi Kapalı Çarşı • Geleneksel Zanaat ve Ustalık Sınavı
   </footer>
 
+  <!-- Gerçek Arka Plan Müziği (Aynı klasördeki carsi_muzik.mp3) -->
+  <audio id="bg-music" src="carsi_muzik.mp3" loop preload="auto"></audio>
+
   <script>
-    // ==========================================
-    // 1. AUDIO ENGINE — REAL MUSIC FILE SUPPORT + HISTORICAL SFX
-    // ==========================================
-    let soundEnabled = true;
-    let musicEnabled = true;
-    let audioCtx = null;
-    let noiseBuffer = null;
+    // =========================================================
+    // 1. SES MOTORU (Gerçek MP3 + Tarihsel Web Audio Efektleri)
+    // =========================================================
+    const AudioEngine = {
+      musicOn: true,
+      sfxOn: true,
+      ctx: null,
+      unlocked: false,
 
-    // Gerçek V03 müziğini çalmak için dış ses dosyası bağlantısı
-    // Videonun sesini 'carsi_muzik.mp3' olarak bu HTML dosyasıyla aynı klasöre koyduğunda otomatik çalar.
-    const bgMusic = new Audio('carsi_muzik.mp3');
-    bgMusic.loop = true;
-    bgMusic.volume = 0.45;
-    let musicStarted = false;
+      getCtx() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        return this.ctx;
+      },
 
-    // Efektler için Hicaz dizisi frekansları (yalnızca kısa ses efektlerinde kullanılır)
-    const HICAZ = {
-      D3: 146.83,
-      A3: 220.00,
-      C4: 261.63,
-      D4: 293.66,
-      Eb4: 329.63,
-      Fs4: 349.23,
-      G4: 392.00,
-      A4: 440.00,
-      Bb4: 466.16,
-      Cs5: 523.25,
-      D5: 587.33
+      unlock() {
+        if (this.unlocked) return;
+        this.unlocked = true;
+        try {
+          const ctx = this.getCtx();
+          if (ctx) {
+            const b = ctx.createBuffer(1, 1, 22050);
+            const s = ctx.createBufferSource();
+            s.buffer = b;
+            s.connect(ctx.destination);
+            s.start(0);
+          }
+          if (this.musicOn) this.playMusic();
+        } catch (e) {}
+      },
+
+      playMusic() {
+        if (!this.musicOn) return;
+        try {
+          const el = document.getElementById('bg-music');
+          if (el) { el.volume = 0.45; el.play().catch(() => {}); }
+        } catch (e) {}
+      },
+
+      pauseMusic() {
+        try {
+          const el = document.getElementById('bg-music');
+          if (el) el.pause();
+        } catch (e) {}
+      },
+
+      tap() {
+        if (!this.sfxOn) return;
+        try {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(360, now);
+          o.frequency.exponentialRampToValueAtTime(150, now + 0.07);
+          g.gain.setValueAtTime(0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now); o.stop(now + 0.09);
+        } catch (e) {}
+      },
+
+      correct() {
+        if (!this.sfxOn) return;
+        try {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [293.66, 369.99, 440, 587.33].forEach((f, i) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + i * 0.07);
+            g.gain.setValueAtTime(0.1, now + i * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.35);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.38);
+          });
+        } catch (e) {}
+      },
+
+      wrong() {
+        if (!this.sfxOn) return;
+        try {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(155, now);
+          o.frequency.exponentialRampToValueAtTime(82, now + 0.28);
+          g.gain.setValueAtTime(0.12, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now); o.stop(now + 0.32);
+        } catch (e) {}
+      },
+
+      stamp() {
+        if (!this.sfxOn) return;
+        try {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const thud = ctx.createOscillator(), tg = ctx.createGain();
+          thud.type = 'sine';
+          thud.frequency.setValueAtTime(130, now);
+          thud.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+          tg.gain.setValueAtTime(0.32, now);
+          tg.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          thud.connect(tg); tg.connect(ctx.destination);
+          thud.start(now); thud.stop(now + 0.24);
+          this.correct();
+        } catch (e) {}
+      }
     };
 
-    function getAudioCtx() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-      return audioCtx;
-    }
-
-    function getNoiseBuffer(ctx) {
-      if (noiseBuffer) return noiseBuffer;
-      const sampleRate = ctx.sampleRate;
-      const length = sampleRate * 2;
-      noiseBuffer = ctx.createBuffer(1, length, sampleRate);
-      const data = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < length; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
-      return noiseBuffer;
-    }
-
-    function startBackgroundMusic() {
-      if (musicStarted || !musicEnabled) return;
-      bgMusic.play().then(() => {
-        musicStarted = true;
-      }).catch(() => {
-        // Dosya bulunamazsa veya tarayıcı izin vermezse sessizce devam eder
-      });
-    }
-
-    function unlockAudio() {
-      try {
-        const ctx = getAudioCtx();
-        if (ctx) {
-          const buffer = ctx.createBuffer(1, 1, 22050);
-          const source = ctx.createBufferSource();
-          source.buffer = buffer;
-          source.connect(ctx.destination);
-          source.start(0);
-        }
-        if (musicEnabled) startBackgroundMusic();
-      } catch (e) {}
-    }
-
-    ['touchstart', 'click'].forEach((evt) => {
-      window.addEventListener(evt, function onceUnlock() {
-        unlockAudio();
-        window.removeEventListener(evt, onceUnlock);
-      }, { passive: true });
+    ['click', 'touchstart'].forEach(ev => {
+      window.addEventListener(ev, () => AudioEngine.unlock(), { once: true, passive: true });
     });
 
     function toggleMusic() {
-      musicEnabled = !musicEnabled;
-      document.getElementById('music-icon-on').classList.toggle('hidden', !musicEnabled);
-      document.getElementById('music-icon-off').classList.toggle('hidden', musicEnabled);
-      try {
-        if (musicEnabled) {
-          bgMusic.play().then(() => { musicStarted = true; }).catch(() => {});
-        } else {
-          bgMusic.pause();
-        }
-      } catch (e) {}
+      AudioEngine.musicOn = !AudioEngine.musicOn;
+      document.getElementById('icon-music-on').classList.toggle('hidden', !AudioEngine.musicOn);
+      document.getElementById('icon-music-off').classList.toggle('hidden', AudioEngine.musicOn);
+      if (AudioEngine.musicOn) AudioEngine.playMusic();
+      else AudioEngine.pauseMusic();
     }
 
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('sound-icon-on').classList.toggle('hidden', !soundEnabled);
-      document.getElementById('sound-icon-off').classList.toggle('hidden', soundEnabled);
-      if (soundEnabled) playWoodTap();
+    function toggleSfx() {
+      AudioEngine.sfxOn = !AudioEngine.sfxOn;
+      document.getElementById('icon-sfx-on').classList.toggle('hidden', !AudioEngine.sfxOn);
+      document.getElementById('icon-sfx-off').classList.toggle('hidden', AudioEngine.sfxOn);
+      if (AudioEngine.sfxOn) AudioEngine.tap();
     }
 
-    // 1. Warm resonant hollow wooden tap / brass chime click
-    function playWoodTap() {
-      if (!soundEnabled) return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(145, now + 0.07);
-        gain.gain.setValueAtTime(0.16, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.09);
-
-        // Subtle brass resonance
-        const chime = ctx.createOscillator();
-        const cGain = ctx.createGain();
-        chime.type = 'sine';
-        chime.frequency.setValueAtTime(1180, now);
-        cGain.gain.setValueAtTime(0.03, now);
-        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        chime.connect(cGain);
-        cGain.connect(ctx.destination);
-        chime.start(now);
-        chime.stop(now + 0.13);
-      } catch (e) {}
-    }
-    const playWoodClick = playWoodTap;
-
-    // 2. Heavy wooden bazaar door opening creak/whoosh
-    function playDoorOpen() {
-      if (!soundEnabled) return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const src = ctx.createBufferSource();
-        src.buffer = getNoiseBuffer(ctx);
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(220, now);
-        filter.frequency.exponentialRampToValueAtTime(520, now + 0.28);
-        filter.Q.setValueAtTime(3.2, now);
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.11, now + 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        src.start(now);
-        src.stop(now + 0.38);
-      } catch (e) {}
-    }
-
-    // 3. Wax/brass seal stamp thud + ascending Ottoman Hicaz Kanun shimmer
-    function playSealStamp() {
-      if (!soundEnabled) return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const thud = ctx.createOscillator();
-        const tGain = ctx.createGain();
-        thud.type = 'sine';
-        thud.frequency.setValueAtTime(140, now);
-        thud.frequency.exponentialRampToValueAtTime(44, now + 0.19);
-        tGain.gain.setValueAtTime(0.32, now);
-        tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        thud.connect(tGain);
-        tGain.connect(ctx.destination);
-        thud.start(now);
-        thud.stop(now + 0.24);
-
-        const arp = [HICAZ.D4, HICAZ.Fs4, HICAZ.A4, HICAZ.D5];
-        arp.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + 0.08 + idx * 0.065);
-          gain.gain.setValueAtTime(0.08, now + 0.08 + idx * 0.065);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08 + idx * 0.065 + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + 0.08 + idx * 0.065);
-          osc.stop(now + 0.08 + idx * 0.065 + 0.48);
-        });
-      } catch (e) {}
-    }
-
-    function playSuccessChime() {
-      if (!soundEnabled) return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const notes = [HICAZ.D4, HICAZ.Eb4, HICAZ.Fs4, HICAZ.A4, HICAZ.D5];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-          gain.gain.setValueAtTime(0.09, now + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.4);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + idx * 0.08);
-          osc.stop(now + idx * 0.08 + 0.44);
-        });
-      } catch (e) {}
-    }
-
-    // 4. Dramatic low gong/davul thud + descending muted string bend
-    function playWrongBuzz() {
-      if (!soundEnabled) return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const davul = ctx.createOscillator();
-        const dGain = ctx.createGain();
-        davul.type = 'sine';
-        davul.frequency.setValueAtTime(98, now);
-        davul.frequency.exponentialRampToValueAtTime(34, now + 0.42);
-        dGain.gain.setValueAtTime(0.36, now);
-        dGain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
-        davul.connect(dGain);
-        dGain.connect(ctx.destination);
-        davul.start(now);
-        davul.stop(now + 0.48);
-
-        const stringBend = ctx.createOscillator();
-        const sFilter = ctx.createBiquadFilter();
-        const sGain = ctx.createGain();
-        stringBend.type = 'sawtooth';
-        stringBend.frequency.setValueAtTime(HICAZ.Eb4 * 0.65, now + 0.04);
-        stringBend.frequency.exponentialRampToValueAtTime(HICAZ.D3 * 0.72, now + 0.36);
-        sFilter.type = 'lowpass';
-        sFilter.frequency.setValueAtTime(520, now + 0.04);
-        sGain.gain.setValueAtTime(0.09, now + 0.04);
-        sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-        stringBend.connect(sFilter);
-        sFilter.connect(sGain);
-        sGain.connect(ctx.destination);
-        stringBend.start(now + 0.04);
-        stringBend.stop(now + 0.42);
-      } catch (e) {}
-    }
-
-    // 5. Soft warm chime (lit lantern) + gentle breeze/smoke whoosh (extinguished lantern)
-    function playLanternWind() {
-      if (!soundEnabled) return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const chime = ctx.createOscillator();
-        const cGain = ctx.createGain();
-        chime.type = 'sine';
-        chime.frequency.setValueAtTime(HICAZ.A4, now);
-        cGain.gain.setValueAtTime(0.08, now);
-        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-        chime.connect(cGain);
-        cGain.connect(ctx.destination);
-        chime.start(now);
-        chime.stop(now + 0.62);
-
-        const src = ctx.createBufferSource();
-        src.buffer = getNoiseBuffer(ctx);
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(900, now + 0.08);
-        filter.frequency.exponentialRampToValueAtTime(180, now + 0.55);
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.001, now + 0.08);
-        gain.gain.linearRampToValueAtTime(0.09, now + 0.16);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        src.start(now + 0.08);
-        src.stop(now + 0.6);
-      } catch (e) {}
-    }
-
-    // 6. Dignified ceremonial Hicaz cadence for the Master Certificate
-    function playCertificateFanfare() {
-      if (!soundEnabled) return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const melody = [
-          { f: HICAZ.D4, t: 0.0, d: 0.45 },
-          { f: HICAZ.Fs4, t: 0.22, d: 0.45 },
-          { f: HICAZ.A4, t: 0.44, d: 0.55 },
-          { f: HICAZ.D5, t: 0.72, d: 1.1 }
-        ];
-        melody.forEach(n => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(n.f, now + n.t);
-          gain.gain.setValueAtTime(0.001, now + n.t);
-          gain.gain.linearRampToValueAtTime(0.11, now + n.t + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + n.t);
-          osc.stop(now + n.t + n.d + 0.05);
-        });
-      } catch (e) {}
-    }
-
-    // Low wood-thud + buzzer effect for wrong answers
-    function playWrongBuzz() {
-      if (!soundEnabled) return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        // Low wood thud
-        const thud = ctx.createOscillator();
-        const tGain = ctx.createGain();
-        thud.type = 'sine';
-        thud.frequency.setValueAtTime(115, ctx.currentTime);
-        thud.frequency.exponentialRampToValueAtTime(42, ctx.currentTime + 0.16);
-        tGain.gain.setValueAtTime(0.28, ctx.currentTime);
-        tGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-        thud.connect(tGain);
-        tGain.connect(ctx.destination);
-        thud.start();
-        thud.stop(ctx.currentTime + 0.2);
-
-        // Soft warning buzz
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(160, ctx.currentTime);
-        osc.frequency.linearRampToValueAtTime(118, ctx.currentTime + 0.22);
-        gain.gain.setValueAtTime(0.09, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.26);
-      } catch (e) {}
-    }
-
-    // ==========================================
-    // 2. GAME DATA — 5 TRADITIONAL CRAFTS
-    // ==========================================
+    // =========================================================
+    // 2. ZANAAT VERİTABANI (Her dükkânda 2 aşamalı sınav!)
+    // =========================================================
     const CRAFTS = [
       {
         id: 'sedefkarlik',
         name: 'Sedefkârlık',
-        subtitle: 'Desen ve parçalar',
-        product: 'Sedef kakmalı ahşap kutu',
-        masterIntro: 'Sedefkârlık atölyesine hoş geldin! Ahşap yüzeye oyulan yuvalara, parıldayan doğal sedef parçalarını sabırla ve ince bir uyumla yerleştiririm.',
-        observationHint: 'Ahşap kutunun üzerindeki yıldız benzeri geometrik sedef parçalarına ve parlak dokuya dikkat et.',
-        question: 'Ustanın ahşap yüzeye yerleştirdiği parlak doğal malzeme hangisidir?',
-        options: [
-          { id: 'sedef', label: 'Sedef (Deniz kabuğu)', correct: true, icon: 'shell' },
-          { id: 'cam', label: 'Renkli pencere camı', correct: false, icon: 'circle' },
-          { id: 'bakir', label: 'Kalın bakır levha', correct: false, icon: 'square' }
-        ],
-        correctFeedback: 'Doğru! Deniz kabuklarından işlenen parlak sedef parçaları ahşaba ışık ve zarafet katar.'
+        tag: 'Kakma ve Parlaklık',
+        difficulty: 'Kolay',
+        product: 'Sedef kakmalı ceviz sandık',
+        intro: 'Ahşabın sabırla oyulmuş yuvalarına deniz kabuğunun ışıltısını nakşederim. Çok kolay iki adım seni bekliyor!',
+        hint: 'Ahşap yüzeyde yıldız biçimli sedef parçalarına ve parlak dokuya dikkat et.',
+        q1: {
+          text: 'Sedefkârlıkta ahşabı süslemek için kullanılan parlak doğal malzeme hangisidir?',
+          options: [
+            { id: 'a', label: 'Deniz kabuğu (Sedef)', ok: true },
+            { id: 'b', label: 'Plastik boncuk', ok: false },
+            { id: 'c', label: 'Kâğıt parçası', ok: false },
+            { id: 'd', label: 'Tebeşir tozu', ok: false }
+          ],
+          note: 'Doğru! Deniz kabuklarından kesilen parlak sedef parçaları ahşaba hayat verir.'
+        },
+        orderTask: {
+          title: 'Üretim Sırasını Doğru Kur',
+          desc: 'Sedef kakma işinin 3 aşamasına doğru sırayla dokun:',
+          steps: [
+            { id: 1, text: 'Desenin ahşaba çizilmesi' },
+            { id: 2, text: 'Sedeflerin ahşaba yerleştirilmesi' },
+            { id: 3, text: 'Yüzeyin parlatılıp cilalanması' }
+          ]
+        }
       },
       {
         id: 'ciltcilik',
         name: 'Ciltçilik',
-        subtitle: 'Kitap ve kapak',
+        tag: 'Kitap ve Şemse',
+        difficulty: 'Kolay',
         product: 'Şemse motifli deri cilt',
-        masterIntro: 'Hoş geldin çırak! Bu atölyede el yazması sayfaları bir araya getirir, onları yüzyıllarca koruyacak altın yaldızlı deri kapaklarla giydiririm.',
-        observationHint: 'Kapağın tam ortasında parlayan damla/madalyon biçimli "Şemse" motifine dikkat et.',
-        question: 'Kitap kapağının merkezinde yer alan geleneksel güneş/madalyon motifi nasıl adlandırılır?',
-        options: [
-          { id: 'semse', label: 'Şemse motifi', correct: true, icon: 'star' },
-          { id: 'kare', label: 'Düz ızgara deseni', correct: false, icon: 'square' },
-          { id: 'dalga', label: 'Deniz dalgası çizgisi', correct: false, icon: 'wave' }
-        ],
-        correctFeedback: 'Harika gözlem! Cilt kapağının ortasındaki güneş benzeri süslemeye "Şemse" denir.'
+        intro: 'Kitap sayfalarını koruyacak güzel kapaklar yaparım. İpucu: Güneş şeklindeki süse dikkat et!',
+        hint: 'Deri kapağın tam ortasındaki güneş biçimli motife odaklan.',
+        q1: {
+          text: 'Ciltçilik sanatı hangi eşyayı korumak ve süslemek için yapılır?',
+          options: [
+            { id: 'a', label: 'Kitap ve defterleri', ok: true },
+            { id: 'b', label: 'Yemek tabaklarını', ok: false },
+            { id: 'c', label: 'Halı ve kilimleri', ok: false },
+            { id: 'd', label: 'Pencere camlarını', ok: false }
+          ],
+          note: 'Tebrikler! Ciltçiler el yazması kitapları deri kapaklarla korur.'
+        },
+        orderTask: {
+          title: 'Ciltleme Sırasını Doğru Kur',
+          desc: 'Kitabın ciltlenme sırasına doğru dokun:',
+          steps: [
+            { id: 1, text: 'Sayfaların sıraya konup dikilmesi' },
+            { id: 2, text: 'Deri kapağın hazırlanması' },
+            { id: 3, text: 'Kapak üzerine motif basılması' }
+          ]
+        }
       },
       {
         id: 'yorgancilik',
         name: 'Yorgancılık',
-        subtitle: 'Kumaş ve dikiş',
+        tag: 'Kumaş ve Dikiş',
+        difficulty: 'Kolay',
         product: 'Baklava dilimli el işi yorgan',
-        masterIntro: 'İğne iplik sesine kulak ver genç çırak! Yün ve pamuk dolguyu saten ya da dokuma kumaşla kaplayıp sabırla geometrik dikişler atarım.',
-        observationHint: 'Ustanın ellerine ve kırmızı-krem yorganın üzerindeki tekrar eden ana motife dikkat et.',
-        question: 'Ustanın yorganındaki ana motif hangisidir?',
-        options: [
-          { id: 'baklava', label: 'Baklava dilimi', correct: true, icon: 'diamond' },
-          { id: 'daire', label: 'Daire', correct: false, icon: 'circle' },
-          { id: 'ucgen', label: 'Üçgen', correct: false, icon: 'triangle' }
-        ],
-        correctFeedback: 'Doğru! Ustanın geometrik baklava dilimi motifini hemen fark ettin.'
+        intro: 'İğne, iplik ve sabırla yün dolguyu kumaşa diker, sıcak tutan yorganlar yaparım.',
+        hint: 'Kırmızı ve krem kumaş üzerindeki tekrar eden baklava şeklini incele.',
+        q1: {
+          text: 'Geleneksel yorganların içinde bizi sıcak tutmak için genellikle ne bulunur?',
+          options: [
+            { id: 'a', label: 'Yün veya pamuk', ok: true },
+            { id: 'b', label: 'İnce demir çubuk', ok: false },
+            { id: 'c', label: 'Kum ve çakıl', ok: false },
+            { id: 'd', label: 'Ağaç kabuğu', ok: false }
+          ],
+          note: 'Harika! Yün ve pamuk yorganı hem yumuşak hem sıcak yapar.'
+        },
+        orderTask: {
+          title: 'Yorgan Dikim Sırasını Doğru Kur',
+          desc: 'El işi yorganın yapım aşamalarına doğru sırayla dokun:',
+          steps: [
+            { id: 1, text: 'Kumaş arasına yünün serilmesi' },
+            { id: 2, text: 'Desen çizgilerinin çizilmesi' },
+            { id: 3, text: 'İğneyle desenlerin dikilmesi' }
+          ]
+        }
       },
       {
         id: 'kececilik',
         name: 'Keçecilik',
-        subtitle: 'Yün ve dönüşüm',
+        tag: 'Yün ve Tepme',
+        difficulty: 'Orta',
         product: 'Desenli doğal yün keçe',
-        masterIntro: 'Burada taranmış doğal yünler; su, sabun ve güçlü kollarla yoğrulup tepilerek sıkı ve dayanıklı bir keçeye dönüşür.',
-        observationHint: 'Katman katman serilmiş rulo yünlerin nasıl birbirine kenetlendiğini incele.',
-        question: 'Keçecilikte kumaş dokumadan tek parça doku elde etmek için kullanılan temel malzeme nedir?',
-        options: [
-          { id: 'yun', label: 'Doğal yün', correct: true, icon: 'wool' },
-          { id: 'demir', label: 'Dövme demir teli', correct: false, icon: 'square' },
-          { id: 'kagit', label: 'İnce kâğıt şerit', correct: false, icon: 'wave' }
-        ],
-        correctFeedback: 'Tebrikler! Doğal yün lifleri ısı, su ve baskıyla birleşerek keçeyi oluşturur.'
+        intro: 'Dokuma makinesi olmadan sadece yün, sıcak su ve sabunla kumaş yaparım!',
+        hint: 'Yün liflerinin sıcak su ve sabunla nasıl birleştiğini hatırla.',
+        q1: {
+          text: 'Keçe yapılırken yünün birbirine yapışması için ne kullanılır?',
+          options: [
+            { id: 'a', label: 'Sıcak su ve sabun', ok: true },
+            { id: 'b', label: 'Buz ve tuz', ok: false },
+            { id: 'c', label: 'Boyalı mürekkep', ok: false },
+            { id: 'd', label: 'Talaş ve yağ', ok: false }
+          ],
+          note: 'Doğru! Yün lifleri sıcak su, sabun ve baskıyla tek parça hâline gelir.'
+        },
+        orderTask: {
+          title: 'Keçe Yapım Sırasını Doğru Kur',
+          desc: 'Keçenin yapım aşamalarına doğru sırayla dokun:',
+          steps: [
+            { id: 1, text: 'Yünün hasır üzerine serilmesi' },
+            { id: 2, text: 'Sıcak su ve sabunla ıslatılması' },
+            { id: 3, text: 'Sıkılaştırılıp kurutulması' }
+          ]
+        }
       },
       {
         id: 'telkari',
         name: 'Telkâri',
-        subtitle: 'Tel ve motif',
+        tag: 'Gümüş ve Spiral',
+        difficulty: 'Orta',
         product: 'Gümüş spiral telkâri madalyon',
-        masterIntro: 'İncecik gümüş telleri büküp kıvırarak dantel gibi işlerim. En küçük kıvrımın bile dengesi bütün eserin güzelliğini belirler.',
-        observationHint: 'Kıvrılarak merkezde buluşan gümüş spiral halkalara ve ince boşluklara odaklan.',
-        question: 'Telkâri sanatının en belirgin yapısal özelliği hangisidir?',
-        options: [
-          { id: 'spiral', label: 'Kıvrılmış ince gümüş teller', correct: true, icon: 'spiral' },
-          { id: 'blok', label: 'Düz kalın taş bloklar', correct: false, icon: 'square' },
-          { id: 'duz', label: 'Kesintisiz düz üçgenler', correct: false, icon: 'triangle' }
-        ],
-        correctFeedback: 'Çok iyi! İnce gümüş tellerin kıvrılıp kaynatılmasıyla telkâri zarafeti ortaya çıkar.'
+        intro: 'İncecik gümüş telleri kıvırıp dantel gibi süs eşyaları yaparım.',
+        hint: 'Merkezden dışa kıvrılan ince gümüş halkalara dikkat et.',
+        q1: {
+          text: 'Telkâri sanatında takılar hangi ince malzemeyle yapılır?',
+          options: [
+            { id: 'a', label: 'İnce gümüş tel', ok: true },
+            { id: 'b', label: 'Kalın tahta çubuk', ok: false },
+            { id: 'c', label: 'Kâğıt şerit', ok: false },
+            { id: 'd', label: 'Yün iplik', ok: false }
+          ],
+          note: 'Mükemmel! İnce gümüş tellerin kıvrılması telkârinin en temel özelliğidir.'
+        },
+        orderTask: {
+          title: 'Telkâri İşçilik Sırasını Doğru Kur',
+          desc: 'Telkâri madalyonun yapım sırasına doğru dokun:',
+          steps: [
+            { id: 1, text: 'Gümüş telin kıvrılarak şekil verilmesi' },
+            { id: 2, text: 'Motiflerin çerçeveye yerleştirilmesi' },
+            { id: 3, text: 'Birleştirilip parlatılması' }
+          ]
+        }
       }
     ];
 
-    // ==========================================
-    // 3. STATE MANAGEMENT
-    // ==========================================
+    // =========================================================
+    // 3. OYUN DURUMU (State)
+    // =========================================================
     const state = {
       screen: 'welcome',       // welcome | map | shop | transition | future | certificate
       playerName: '',
-      completedCrafts: [],
-      activeCraftId: null,
-      shopStep: 'observe',     // observe | puzzle | reward
-      selectedOptionId: null,
-      puzzleFeedback: null,
-      showWrongModal: false,   // Locks puzzle and triggers full-restart modal
+      lives: 5,
+      maxLives: 5,
+      score: 0,
+      wrongCount: 0,
+      completed: [],
+      activeId: null,
+      shopStep: 'observe',     // observe | quiz | order | reward
+      timer: 20,
+      timerInterval: null,
+      shuffledOrder: [],
+      userOrder: [],
+      orderFeedback: null,
+      quizFeedback: null,
+      locked: false,
+      gameOver: false,
       futureChoice: null,
-      lastStampedId: null
+      lastStamp: null
     };
 
-    // ==========================================
-    // 4. CUSTOM SVG ILLUSTRATIONS & ICONS
-    // ==========================================
-    function getSealSvg(filled, animated = false) {
-      const cls = `w-6 h-6 sm:w-7 sm:h-7 seal-slot ${animated ? 'seal-pop' : ''}`;
-      if (filled) {
-        return `
-          <svg class="${cls}" viewBox="0 0 36 36" fill="none">
-            <polygon points="11,2 25,2 34,11 34,25 25,34 11,34 2,25 2,11" fill="#e6be63" stroke="#fff0c1" stroke-width="2"/>
-            <polygon points="12.5,5.5 23.5,5.5 30.5,12.5 30.5,23.5 23.5,30.5 12.5,30.5 5.5,23.5 5.5,12.5" fill="#9a6b1e" stroke="#f6da8b" stroke-width="1"/>
-            <path d="M18 9l2.4 5.2L26 16l-4 3.7.9 5.6L18 22.6 13.1 25.3l.9-5.6-4-3.7 5.6-1.8L18 9z" fill="#ffebae"/>
-          </svg>
-        `;
-      }
-      return `
-        <svg class="${cls}" viewBox="0 0 36 36" fill="none">
-          <polygon points="11,2 25,2 34,11 34,25 25,34 11,34 2,25 2,11" fill="rgba(255,255,255,0.06)" stroke="#8c7a57" stroke-width="1.5" stroke-dasharray="3 2"/>
-          <circle cx="18" cy="18" r="4" fill="rgba(200,157,76,0.2)"/>
-        </svg>
-      `;
+    // =========================================================
+    // 4. SVG GÖRSELLER
+    // =========================================================
+    function guideSvg() {
+      return `<svg class="w-16 h-20 sm:w-20 sm:h-24 shrink-0" viewBox="0 0 80 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Gölge -->
+        <ellipse cx="40" cy="90" rx="22" ry="4" fill="rgba(0,0,0,0.22)"/>
+        <!-- Gövde / Gömlek & Yelek -->
+        <path d="M18 90C18 66 26 56 40 56C54 56 62 66 62 90H18Z" fill="#e6dcc8" stroke="#875e1c" stroke-width="1.5"/>
+        <path d="M22 90C22 68 27 57 35 56V90H22Z" fill="#4f2f1a"/>
+        <path d="M58 90C58 68 53 57 45 56V90H58Z" fill="#4f2f1a"/>
+        <rect x="24" y="76" width="32" height="5" rx="2" fill="#8f6b47"/>
+        <!-- Baş & Boyun -->
+        <rect x="34" y="48" width="12" height="10" rx="4" fill="#ecc49a"/>
+        <ellipse cx="40" cy="36" rx="17" ry="18" fill="#f0c8a0"/>
+        <!-- Fes -->
+        <path d="M25 24L27 9C27 7 33 6 40 6C47 6 53 7 53 9L55 24H25Z" fill="#9c2227"/>
+        <path d="M53 10C58 12 60 18 59 25" stroke="#1f1812" stroke-width="2" stroke-linecap="round"/>
+        <!-- Kaşlar & Gözler -->
+        <path d="M29 29C31 27 34 27 36 29" stroke="#1f1812" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M44 29C46 27 49 27 51 29" stroke="#1f1812" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="33" cy="34" r="2.2" fill="#1f1812"/>
+        <circle cx="47" cy="34" r="2.2" fill="#1f1812"/>
+        <!-- Burun -->
+        <path d="M40 33L38 40L42 40" stroke="#c9956b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Sakal & Gülümseme -->
+        <path d="M24 38C24 49 30 57 40 57C50 57 56 49 56 38C56 38 52 44 40 44C28 44 24 38 24 38Z" fill="#231a15"/>
+        <path d="M33 45C36 48 44 48 47 45" stroke="#f8f1e1" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`;
     }
 
-    function getOptionIcon(type) {
-      const base = 'w-8 h-8 shrink-0';
-      switch (type) {
-        case 'diamond':
-          return `<svg class="${base}" viewBox="0 0 36 36"><polygon points="18,4 32,18 18,32 4,18" fill="#c87b3a" stroke="#6b3e12" stroke-width="2"/></svg>`;
-        case 'circle':
-          return `<svg class="${base}" viewBox="0 0 36 36"><circle cx="18" cy="18" r="12" fill="#d09c5a" stroke="#6b3e12" stroke-width="2"/></svg>`;
-        case 'triangle':
-          return `<svg class="${base}" viewBox="0 0 36 36"><polygon points="18,5 32,30 4,30" fill="#c48a4c" stroke="#6b3e12" stroke-width="2"/></svg>`;
-        case 'shell':
-          return `<svg class="${base}" viewBox="0 0 36 36"><path d="M18 30 C8 28 5 18 10 10 C14 5 22 5 26 10 C31 18 28 28 18 30Z" fill="#e9e2d2" stroke="#7d643c" stroke-width="2"/><path d="M18 30L18 9M18 30L11 13M18 30L25 13" stroke="#9e8253" stroke-width="1.5"/></svg>`;
-        case 'star':
-          return `<svg class="${base}" viewBox="0 0 36 36"><polygon points="18,3 22,12 32,12 24,18 27,28 18,22 9,28 12,18 4,12 14,12" fill="#c89d4c" stroke="#6b4b12" stroke-width="1.5"/></svg>`;
-        case 'wool':
-          return `<svg class="${base}" viewBox="0 0 36 36"><circle cx="13" cy="19" r="7" fill="#efe6d5" stroke="#857051" stroke-width="2"/><circle cx="22" cy="19" r="7" fill="#e5d8bf" stroke="#857051" stroke-width="2"/><circle cx="18" cy="12" r="7" fill="#f7f1e6" stroke="#857051" stroke-width="2"/></svg>`;
-        case 'spiral':
-          return `<svg class="${base}" viewBox="0 0 36 36" fill="none"><path d="M18 18 m-1 0 a 1 1 0 1 0 2 0 a 3 3 0 1 0 -6 0 a 6 6 0 1 0 12 0 a 9 9 0 1 0 -18 0 a 12 12 0 1 0 24 0" stroke="#7d643c" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-        case 'square':
-          return `<svg class="${base}" viewBox="0 0 36 36"><rect x="7" y="7" width="22" height="22" rx="2" fill="#b79b73" stroke="#6b4b12" stroke-width="2"/></svg>`;
-        default:
-          return `<svg class="${base}" viewBox="0 0 36 36" fill="none"><path d="M4 18 Q11 8 18 18 T32 18" stroke="#7d643c" stroke-width="2.5" stroke-linecap="round"/></svg>`;
-      }
-    }
-
-    function getCraftBadgeIcon(id) {
-      switch (id) {
-        case 'sedefkarlik':
-          return `<svg class="w-11 h-11" viewBox="0 0 64 64"><path d="M32 54 C14 50 10 30 18 16 C24 8 40 8 46 16 C54 30 50 50 32 54Z" fill="#efe9da" stroke="#c89d4c" stroke-width="2.5"/><path d="M32 54V12M32 54L20 19M32 54L44 19M32 54L15 30M32 54L49 30" stroke="#8a7450" stroke-width="1.6"/></svg>`;
-        case 'ciltcilik':
-          return `<svg class="w-11 h-11" viewBox="0 0 64 64"><rect x="14" y="10" width="36" height="44" rx="4" fill="#6b3022" stroke="#c89d4c" stroke-width="2.5"/><rect x="19" y="10" width="3" height="44" fill="#c89d4c" opacity="0.65"/><polygon points="34,20 38,29 47,29 40,35 42,44 34,39 26,44 28,35 21,29 30,29" fill="#f0cf82"/></svg>`;
-        case 'yorgancilik':
-          return `<svg class="w-11 h-11" viewBox="0 0 64 64"><rect x="10" y="12" width="44" height="40" rx="4" fill="#8b2d2b" stroke="#c89d4c" stroke-width="2.5"/><polygon points="32,16 50,32 32,48 14,32" fill="#f3e6ca" stroke="#c89d4c" stroke-width="1.8"/><polygon points="32,24 41,32 32,40 23,32" fill="#c89d4c"/></svg>`;
-        case 'kececilik':
-          return `<svg class="w-11 h-11" viewBox="0 0 64 64"><circle cx="24" cy="36" r="13" fill="#e5d9c3" stroke="#c89d4c" stroke-width="2"/><circle cx="40" cy="36" r="13" fill="#d9cbb0" stroke="#c89d4c" stroke-width="2"/><circle cx="32" cy="24" r="13" fill="#f5efe3" stroke="#c89d4c" stroke-width="2"/></svg>`;
-        default:
-          return `<svg class="w-11 h-11" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" stroke="#c89d4c" stroke-width="2.5"/><path d="M32 32 m-2 0 a2 2 0 1 0 4 0 a6 6 0 1 0 -12 0 a10 10 0 1 0 20 0 a15 15 0 1 0 -30 0" stroke="#e8e2d3" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-      }
-    }
-
-    function getCraftSceneIllustration(id) {
-      if (id === 'yorgancilik') {
-        return `
-          <svg viewBox="0 0 560 270" class="w-full h-auto rounded-xl border-2 border-[#c89d4c] shadow-inner bg-[#2a1d15]">
-            <defs>
-              <linearGradient id="quiltLight" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#f2cf84" stop-opacity="0.28"/>
-                <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <rect width="560" height="270" fill="#2c221b"/>
-            <path d="M180 20 Q280 -10 380 20 L380 150 L180 150 Z" fill="#463426" opacity="0.55"/>
-            <path d="M235 45 Q280 20 325 45 L325 110 L235 110 Z" fill="#e6c373" opacity="0.35"/>
-            <rect x="30" y="135" width="500" height="115" rx="6" fill="#4b2f1c" stroke="#24140a" stroke-width="3"/>
-            <rect x="75" y="122" width="410" height="112" rx="4" fill="#8b2626" stroke="#e5c171" stroke-width="2"/>
-            <g stroke="#f6ebd4" stroke-width="2.5">
-              <polygon points="145,134 195,178 145,222 95,178" fill="#f3e5c8"/>
-              <polygon points="145,152 174,178 145,204 116,178" fill="#9c2c2c"/>
-              <polygon points="280,128 345,178 280,228 215,178" fill="#f6ebd4"/>
-              <polygon points="280,148 318,178 280,208 242,178" fill="#8b2626"/>
-              <polygon points="280,164 298,178 280,192 262,178" fill="#e6be63"/>
-              <polygon points="415,134 465,178 415,222 365,178" fill="#f3e5c8"/>
-              <polygon points="415,152 444,178 415,204 386,178" fill="#9c2c2c"/>
-            </g>
-            <rect width="560" height="270" fill="url(#quiltLight)"/>
-            <line x1="312" y1="154" x2="365" y2="112" stroke="#f0d9a3" stroke-width="3" stroke-linecap="round"/>
-            <path d="M365 112 Q395 100 412 128" fill="none" stroke="#fff4d6" stroke-width="1.5" stroke-dasharray="4 3"/>
-          </svg>
-        `;
-      }
-
-      if (id === 'sedefkarlik') {
-        return `
-          <svg viewBox="0 0 560 270" class="w-full h-auto rounded-xl border-2 border-[#c89d4c] shadow-inner bg-[#241912]">
-            <rect width="560" height="270" fill="#2b1e16"/>
-            <rect x="90" y="60" width="380" height="150" rx="10" fill="#4f2f1a" stroke="#c89d4c" stroke-width="3"/>
-            <rect x="112" y="80" width="336" height="110" rx="6" fill="#3a2111" stroke="#c89d4c" stroke-width="1.5"/>
-            <g transform="translate(280,135)">
-              <polygon points="0,-46 14,-14 46,0 14,14 0,46 -14,14 -46,0 -14,-14" fill="#f0ece1" stroke="#c89d4c" stroke-width="2"/>
-              <polygon points="0,-24 8,-8 24,0 8,8 0,24 -8,8 -24,0 -8,-8" fill="#d7e4e4" stroke="#8aa1a1" stroke-width="1.2"/>
-              <circle cx="0" cy="0" r="6" fill="#e6be63"/>
-            </g>
-            <g fill="#f0ece1" opacity="0.9">
-              <polygon points="155,105 170,135 155,165 140,135"/>
-              <polygon points="405,105 420,135 405,165 390,135"/>
-            </g>
-          </svg>
-        `;
-      }
-
-      if (id === 'ciltcilik') {
-        return `
-          <svg viewBox="0 0 560 270" class="w-full h-auto rounded-xl border-2 border-[#c89d4c] shadow-inner bg-[#231914]">
-            <rect width="560" height="270" fill="#291e17"/>
-            <rect x="175" y="34" width="210" height="202" rx="8" fill="#63261d" stroke="#d8ab54" stroke-width="4"/>
-            <rect x="192" y="50" width="176" height="170" rx="4" fill="none" stroke="#f0cf82" stroke-width="1.5"/>
-            <ellipse cx="280" cy="135" rx="40" ry="56" fill="#b9862d" stroke="#f5dfa0" stroke-width="2"/>
-            <polygon points="280,92 293,122 316,135 293,148 280,178 267,148 244,135 267,122" fill="#f7e4b2"/>
-            <circle cx="280" cy="135" r="10" fill="#63261d"/>
-          </svg>
-        `;
-      }
-
-      if (id === 'kececilik') {
-        return `
-          <svg viewBox="0 0 560 270" class="w-full h-auto rounded-xl border-2 border-[#c89d4c] shadow-inner bg-[#251d17]">
-            <rect width="560" height="270" fill="#2c231c"/>
-            <ellipse cx="280" cy="210" rx="190" ry="28" fill="#17120e" opacity="0.7"/>
-            <rect x="120" y="95" width="320" height="44" rx="22" fill="#d9cbb0" stroke="#99825d" stroke-width="2"/>
-            <rect x="110" y="132" width="340" height="44" rx="22" fill="#ece2ce" stroke="#99825d" stroke-width="2"/>
-            <rect x="135" y="168" width="290" height="40" rx="20" fill="#b8986b" stroke="#7d623e" stroke-width="2"/>
-            <circle cx="430" cy="154" r="21" fill="#f6efe2" stroke="#99825d" stroke-width="2"/>
-            <circle cx="430" cy="154" r="10" fill="none" stroke="#99825d" stroke-width="1.5"/>
-          </svg>
-        `;
-      }
-
-      return `
-        <svg viewBox="0 0 560 270" class="w-full h-auto rounded-xl border-2 border-[#c89d4c] shadow-inner bg-[#1b2226]">
-          <rect width="560" height="270" fill="#1e272b"/>
-          <circle cx="280" cy="135" r="88" fill="none" stroke="#d8dde0" stroke-width="4"/>
-          <circle cx="280" cy="135" r="76" fill="none" stroke="#c89d4c" stroke-width="2" stroke-dasharray="6 4"/>
-          <g fill="none" stroke="#e9eef0" stroke-width="2.6" stroke-linecap="round">
-            <path d="M280 135 m-3 0 a3 3 0 1 0 6 0 a10 10 0 1 0 -20 0 a18 18 0 1 0 36 0 a26 26 0 1 0 -52 0"/>
-            <circle cx="280" cy="76" r="14"/>
-            <circle cx="280" cy="194" r="14"/>
-            <circle cx="221" cy="135" r="14"/>
-            <circle cx="339" cy="135" r="14"/>
-          </g>
-          <circle cx="280" cy="135" r="8" fill="#f0cf82"/>
-        </svg>
-      `;
-    }
-
-    function getLanternSvg(isLit) {
-      return `
-        <svg class="w-16 h-24 mx-auto ${isLit ? 'lantern-lit' : 'opacity-45 grayscale'}" viewBox="0 0 64 96" fill="none">
-          <line x1="32" y1="0" x2="32" y2="20" stroke="#181818" stroke-width="3"/>
-          <path d="M20 26 L44 26 L48 34 L16 34 Z" fill="#1f1b18" stroke="#c89d4c" stroke-width="1.5"/>
-          <path d="M18 34 L46 34 L42 74 L22 74 Z" fill="${isLit ? '#ffdf85' : '#4a4f52'}" stroke="#1c1917" stroke-width="2.5"/>
-          ${isLit
-            ? `<path d="M32 42 C38 52 38 62 32 66 C26 62 26 52 32 42 Z" fill="#ff9d00"/>`
-            : `<path d="M30 40 Q34 26 39 18" stroke="#889296" stroke-width="2" stroke-dasharray="3 2" opacity="0.6"/>`}
-          <rect x="20" y="74" width="24" height="6" rx="2" fill="#1f1b18"/>
-          <path d="M26 80 L38 80 L32 90 Z" fill="#1f1b18"/>
-        </svg>
-      `;
-    }
-
-    // ==========================================
-    // 5. HEADER & SCREEN RENDERING
-    // ==========================================
-    function updateHeader() {
-      const titles = {
-        welcome: 'Karşılama • Lonca Girişi',
-        map: 'Çarşı Haritası • Meslek Seçimi',
-        shop: state.activeCraftId ? `${CRAFTS.find(c => c.id === state.activeCraftId)?.name} Atölyesi` : 'Atölye',
-        transition: 'Tarihsel Değişim • Zaman İlerliyor',
-        future: 'Çarşının Geleceği • Final Seçimi',
-        certificate: 'Ustalık Belgesi • Kutlama'
+    function badgeSvg(id) {
+      const m = {
+        sedefkarlik: `<svg class="w-11 h-11" viewBox="0 0 64 64"><path d="M32 54C14 50 10 30 18 16C24 8 40 8 46 16C54 30 50 50 32 54Z" fill="#f3eee2" stroke="#d4a64a" stroke-width="2.5"/><path d="M32 54V12M32 54L20 19M32 54L44 19M32 54L15 30M32 54L49 30" stroke="#8a7450" stroke-width="1.6"/></svg>`,
+        ciltcilik: `<svg class="w-11 h-11" viewBox="0 0 64 64"><rect x="14" y="10" width="36" height="44" rx="4" fill="#6b2b1e" stroke="#d4a64a" stroke-width="2.5"/><polygon points="32,20 36,29 45,29 38,35 40,44 32,39 24,44 26,35 19,29 28,29" fill="#f5d88a"/></svg>`,
+        yorgancilik: `<svg class="w-11 h-11" viewBox="0 0 64 64"><rect x="10" y="12" width="44" height="40" rx="4" fill="#8f1d21" stroke="#d4a64a" stroke-width="2.5"/><polygon points="32,16 50,32 32,48 14,32" fill="#f6ebd4" stroke="#d4a64a" stroke-width="1.8"/><polygon points="32,24 41,32 32,40 23,32" fill="#d4a64a"/></svg>`,
+        kececilik: `<svg class="w-11 h-11" viewBox="0 0 64 64"><circle cx="24" cy="36" r="13" fill="#e5d9c3" stroke="#d4a64a" stroke-width="2"/><circle cx="40" cy="36" r="13" fill="#d7c8ab" stroke="#d4a64a" stroke-width="2"/><circle cx="32" cy="24" r="13" fill="#f6efe2" stroke="#d4a64a" stroke-width="2"/></svg>`,
+        telkari: `<svg class="w-11 h-11" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" stroke="#d4a64a" stroke-width="2.5"/><path d="M32 32m-2 0a2 2 0 1 0 4 0a6 6 0 1 0-12 0a10 10 0 1 0 20 0a15 15 0 1 0-30 0" stroke="#edf2f4" stroke-width="2.3" stroke-linecap="round"/></svg>`
       };
-      document.getElementById('header-screen-name').textContent = titles[state.screen] || 'Ustalar Çarşısı';
-      document.getElementById('seal-count-label').textContent = `${state.completedCrafts.length}/5`;
+      return m[id] || m.telkari;
+    }
 
-      const sealsEl = document.getElementById('header-seals');
-      sealsEl.innerHTML = CRAFTS.map((craft) => {
-        const filled = state.completedCrafts.includes(craft.id);
-        const animate = filled && state.lastStampedId === craft.id;
-        return getSealSvg(filled, animate);
-      }).join('');
+    function sceneSvg(id) {
+      if (id === 'yorgancilik') {
+        return `<svg viewBox="0 0 560 250" class="w-full h-auto rounded-xl border-2 border-[#d4a64a] bg-[#2a1d15]">
+          <rect width="560" height="250" fill="#2c221b"/>
+          <rect x="40" y="108" width="480" height="110" rx="8" fill="#8f1d21" stroke="#f5d88a" stroke-width="2.5"/>
+          <g stroke="#f6ebd4" stroke-width="2.2">
+            <polygon points="140,120 190,163 140,206 90,163" fill="#f5e7c9"/>
+            <polygon points="280,114 345,163 280,212 215,163" fill="#f8f1e1"/>
+            <polygon points="280,136 314,163 280,190 246,163" fill="#8f1d21"/>
+            <polygon points="280,150 296,163 280,176 264,163" fill="#f5d88a"/>
+            <polygon points="420,120 470,163 420,206 370,163" fill="#f5e7c9"/>
+          </g>
+        </svg>`;
+      }
+      if (id === 'sedefkarlik') {
+        return `<svg viewBox="0 0 560 250" class="w-full h-auto rounded-xl border-2 border-[#d4a64a] bg-[#241912]">
+          <rect width="560" height="250" fill="#2b1e16"/>
+          <rect x="85" y="48" width="390" height="154" rx="10" fill="#4f2f1a" stroke="#d4a64a" stroke-width="3"/>
+          <g transform="translate(280,125)">
+            <polygon points="0,-46 14,-14 46,0 14,14 0,46 -14,14 -46,0 -14,-14" fill="#f4efe4" stroke="#d4a64a" stroke-width="2"/>
+            <circle cx="0" cy="0" r="8" fill="#f5d88a"/>
+          </g>
+          <polygon points="150,95 166,125 150,155 134,125" fill="#f4efe4" opacity="0.9"/>
+          <polygon points="410,95 426,125 410,155 394,125" fill="#f4efe4" opacity="0.9"/>
+        </svg>`;
+      }
+      if (id === 'ciltcilik') {
+        return `<svg viewBox="0 0 560 250" class="w-full h-auto rounded-xl border-2 border-[#d4a64a] bg-[#231914]">
+          <rect width="560" height="250" fill="#291e17"/>
+          <rect x="175" y="24" width="210" height="202" rx="8" fill="#63261d" stroke="#d8ab54" stroke-width="4"/>
+          <ellipse cx="280" cy="125" rx="40" ry="56" fill="#b9862d" stroke="#f5dfa0" stroke-width="2"/>
+          <polygon points="280,82 293,112 316,125 293,138 280,168 267,138 244,125 267,112" fill="#f7e4b2"/>
+        </svg>`;
+      }
+      if (id === 'kececilik') {
+        return `<svg viewBox="0 0 560 250" class="w-full h-auto rounded-xl border-2 border-[#d4a64a] bg-[#251d17]">
+          <rect width="560" height="250" fill="#2c231c"/>
+          <rect x="115" y="80" width="330" height="42" rx="21" fill="#d9cbb0" stroke="#99825d" stroke-width="2"/>
+          <rect x="105" y="116" width="350" height="42" rx="21" fill="#ece2ce" stroke="#99825d" stroke-width="2"/>
+          <rect x="130" y="152" width="300" height="40" rx="20" fill="#b8986b" stroke="#7d623e" stroke-width="2"/>
+          <circle cx="430" cy="136" r="21" fill="#f6efe2" stroke="#99825d" stroke-width="2"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 560 250" class="w-full h-auto rounded-xl border-2 border-[#d4a64a] bg-[#1b2226]">
+        <rect width="560" height="250" fill="#1e272b"/>
+        <circle cx="280" cy="125" r="82" fill="none" stroke="#d8dde0" stroke-width="3.5"/>
+        <path d="M280 125m-3 0a3 3 0 1 0 6 0a10 10 0 1 0-20 0a18 18 0 1 0 36 0a26 26 0 1 0-52 0" fill="none" stroke="#f0f4f5" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="280" cy="125" r="8" fill="#f5d88a"/>
+      </svg>`;
+    }
+
+    function sealSvg(filled, animate = false) {
+      return `<svg class="w-7 h-7 ${animate ? 'seal-pop' : ''}" viewBox="0 0 36 36" fill="none">
+        ${filled
+          ? `<polygon points="11,2 25,2 34,11 34,25 25,34 11,34 2,25 2,11" fill="#e6be63" stroke="#fff2c6" stroke-width="2"/>
+             <path d="M18 8l2.5 5.4L26 15.8l-4 3.9.9 5.6L18 22.6 13.1 25.3l.9-5.6-4-3.9 5.5-2.4L18 8z" fill="#7c5310"/>`
+          : `<polygon points="11,2 25,2 34,11 34,25 25,34 11,34 2,25 2,11" fill="rgba(255,255,255,0.06)" stroke="#8c7a57" stroke-width="1.5" stroke-dasharray="3 2"/>`}
+      </svg>`;
+    }
+
+    function lanternSvg(lit) {
+      return `<svg class="w-16 h-24 mx-auto ${lit ? 'lantern-lit' : 'opacity-40 grayscale'}" viewBox="0 0 64 96" fill="none">
+        <line x1="32" y1="0" x2="32" y2="20" stroke="#181818" stroke-width="3"/>
+        <path d="M20 26L44 26L48 34L16 34Z" fill="#1f1b18" stroke="#d4a64a" stroke-width="1.5"/>
+        <path d="M18 34L46 34L42 74L22 74Z" fill="${lit ? '#ffe18a' : '#4a4f52'}" stroke="#1c1917" stroke-width="2.5"/>
+        ${lit ? `<path d="M32 42C38 52 38 62 32 66C26 62 26 52 32 42Z" fill="#ff9800"/>` : ''}
+        <rect x="20" y="74" width="24" height="6" rx="2" fill="#1f1b18"/>
+      </svg>`;
+    }
+
+    // =========================================================
+    // 5. ZAMANLAYICI & YARDIMCILAR
+    // =========================================================
+    function clearQuizTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function startQuizTimer() {
+      clearQuizTimer();
+      state.timer = 20;
+      state.timerInterval = setInterval(() => {
+        if (state.screen !== 'shop' || state.shopStep !== 'quiz' || state.locked || state.gameOver) {
+          clearQuizTimer();
+          return;
+        }
+        state.timer--;
+        const tEl = document.getElementById('quiz-timer');
+        if (tEl) {
+          tEl.textContent = `${state.timer}s`;
+          if (state.timer <= 6) tEl.classList.add('timer-urgent');
+        }
+        if (state.timer <= 0) {
+          clearQuizTimer();
+          handleMistake('Süre doldu! Bir hakkını kaybettin.');
+        }
+      }, 1000);
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getRankTitle() {
+      if (state.score >= 850 && state.wrongCount === 0) return 'Lonca Piri (Efsanevi Usta)';
+      if (state.score >= 650) return 'Başusta';
+      if (state.score >= 450) return 'Usta';
+      return 'Kalfa';
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // =========================================================
+    // 6. HUD & RENDER
+    // =========================================================
+    function updateHud() {
+      const titles = {
+        welcome: 'Lonca Girişi • Başlangıç',
+        map: 'Çarşı Haritası • 5 Atölye',
+        shop: state.activeId ? `${CRAFTS.find(c => c.id === state.activeId)?.name} Sınavı` : 'Atölye',
+        transition: 'Tarihsel Değişim',
+        future: 'Çarşının Geleceği • Final',
+        certificate: 'Ustalık Belgesi'
+      };
+      document.getElementById('hud-stage').textContent = titles[state.screen] || 'Ustalar Çarşısı';
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-seals').textContent = `${state.completed.length}/5`;
+      document.getElementById('hud-progress').style.width = `${Math.round((state.completed.length / 5) * 100)}%`;
+
+      const livesEl = document.getElementById('hud-lives');
+      let hearts = '';
+      for (let i = 0; i < state.maxLives; i++) {
+        hearts += `<span class="text-sm ${i < state.lives ? 'text-[#f5d88a]' : 'text-[#4f4338]'}">${i < state.lives ? '♥' : '♡'}</span>`;
+      }
+      livesEl.innerHTML = hearts;
     }
 
     function render() {
-      updateHeader();
-      const container = document.getElementById('app-container');
-      if (state.screen === 'welcome') container.innerHTML = renderWelcome();
-      else if (state.screen === 'map') container.innerHTML = renderMap();
-      else if (state.screen === 'shop') container.innerHTML = renderShop();
-      else if (state.screen === 'transition') container.innerHTML = renderTransition();
-      else if (state.screen === 'future') container.innerHTML = renderFuture();
-      else if (state.screen === 'certificate') container.innerHTML = renderCertificate();
+      updateHud();
+      const app = document.getElementById('app');
+      if (state.screen === 'welcome') app.innerHTML = viewWelcome();
+      else if (state.screen === 'map') app.innerHTML = viewMap();
+      else if (state.screen === 'shop') app.innerHTML = viewShop();
+      else if (state.screen === 'transition') app.innerHTML = viewTransition();
+      else if (state.screen === 'future') app.innerHTML = viewFuture();
+      else if (state.screen === 'certificate') app.innerHTML = viewCertificate();
     }
 
-    // --- Stage 1: Welcome Screen ---
-    function renderWelcome() {
+    // --- Ekran 1: Karşılama ---
+    function viewWelcome() {
       return `
-        <section class="screen-enter max-w-3xl mx-auto">
-          <div class="parchment-card rounded-2xl p-6 sm:p-10 text-center">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0f3a42] text-[#f0cf82] text-xs font-semibold tracking-wider mb-5">
-              <span>KAPALI ÇARŞI • LONCA REHBERİ</span>
-            </div>
-
-            <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-5 rounded-full border-4 border-[#c89d4c] bg-[#2b1b11] flex items-center justify-center shadow-lg">
-              <svg viewBox="0 0 80 80" class="w-20 h-20">
-                <circle cx="40" cy="40" r="38" fill="#3c2a1e"/>
-                <path d="M27 28 L31 12 L49 12 L53 28 Z" fill="#8b1e24" stroke="#5e1115" stroke-width="1.5"/>
-                <path d="M40 12 Q52 14 55 24" fill="none" stroke="#181210" stroke-width="2"/>
-                <circle cx="40" cy="39" r="14" fill="#e8c39e"/>
-                <path d="M26 42 Q28 57 40 58 Q52 57 54 42 Q47 46 40 46 Q33 46 26 42 Z" fill="#231a14"/>
-                <path d="M35 45 Q40 49 45 45" fill="none" stroke="#f6ebd4" stroke-width="1.8" stroke-linecap="round"/>
-                <circle cx="35" cy="37" r="1.8" fill="#231a14"/>
-                <circle cx="45" cy="37" r="1.8" fill="#231a14"/>
-                <path d="M18 76 Q22 58 40 58 Q58 58 62 76 Z" fill="#2b1b11"/>
-                <path d="M34 58 L40 72 L46 58 Z" fill="#f3ead8"/>
-              </svg>
-            </div>
-
-            <h2 class="font-title heading-hero font-bold text-[#2b2118] mb-3">Ustalar Çarşısı'na Hoş Geldin</h2>
-            <p class="body-fluid text-[#493a2b] max-w-xl mx-auto mb-7">
-              “Hoş geldin genç çırak! Ben lonca rehberinim. Bu tarihi taş tonozların altında beş kadim zanaat yaşar:
-              <strong>Sedefkârlık, Ciltçilik, Yorgancılık, Keçecilik</strong> ve <strong>Telkâri</strong>.
-              Her dükkânda ustanın el emeğini gözlemle, bulmacayı çöz ve ustalık mührünü kazan!”
+        <section class="screen-in max-w-3xl mx-auto">
+          <div class="parchment-panel rounded-2xl p-6 sm:p-10 text-center">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-[#0e3d46] text-[#f5d88a] text-xs font-bold tracking-widest mb-4">
+              USTALIK SINAVI • 5 ATÖLYE • 5 HAK
+            </span>
+            <h2 class="font-title text-2xl sm:text-4xl font-extrabold text-[#271d14] mb-3">Ustalar Çarşısı'na Hoş Geldin</h2>
+            <p class="text-sm sm:text-base text-[#493a2b] max-w-xl mx-auto mb-6 leading-relaxed">
+              Her dükkânda iki aşamalı bir sınav seni bekliyor: önce <strong>süreli gözlem sorusu</strong>, ardından
+              <strong>üretim aşamalarını doğru sıraya dizme</strong> görevi. 5 hakkını bitirmeden 5 mührün tamamını topla!
             </p>
-
-            <div class="max-w-md mx-auto flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-              <input id="player-name-input" type="text" maxlength="28" value="${escapeHtml(state.playerName)}"
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 max-w-md mx-auto mb-6 text-xs">
+              <div class="rounded-xl bg-white/75 border border-[#d4a64a]/60 p-2.5">
+                <div class="font-bold text-[#0e3d46] text-sm">20 Sn</div>
+                <div class="text-[#5e4b36]">Soru Süresi</div>
+              </div>
+              <div class="rounded-xl bg-white/75 border border-[#d4a64a]/60 p-2.5">
+                <div class="font-bold text-[#8f1d21] text-sm">5 Hak</div>
+                <div class="text-[#5e4b36]">Lonca İtibarı</div>
+              </div>
+              <div class="rounded-xl bg-white/75 border border-[#d4a64a]/60 p-2.5">
+                <div class="font-bold text-[#9a6b1e] text-sm">5 Mühür</div>
+                <div class="text-[#5e4b36]">Zanaat Sınavı</div>
+              </div>
+            </div>
+            <div class="max-w-md mx-auto flex flex-col sm:flex-row gap-3">
+              <input id="inp-name" type="text" maxlength="26" value="${esc(state.playerName)}"
                 placeholder="Adını yaz (örn. Alp, Zeynep)..."
-                class="flex-1 min-h-[48px] px-4 py-3 rounded-xl bg-white/90 border-2 border-[#b99148] text-[#2b2118] placeholder-[#826f55] font-medium focus:outline-none focus:border-[#0f3a42]" />
-              <button type="button" onclick="enterBazaar()"
-                class="btn-brass px-7 py-3 rounded-xl font-bold text-sm sm:text-base cursor-pointer shrink-0">
-                Çarşıya Gir ›
+                class="flex-1 min-h-[48px] px-4 py-3 rounded-xl bg-white border-2 border-[#b99148] text-[#271d14] font-medium focus:outline-none focus:border-[#0e3d46]" />
+              <button type="button" onclick="enterBazaar()" class="btn-brass px-7 py-3 rounded-xl font-bold cursor-pointer shrink-0">
+                Sınava Başla ›
               </button>
             </div>
           </div>
@@ -1070,46 +866,44 @@
     }
 
     function enterBazaar() {
-      const input = document.getElementById('player-name-input');
-      state.playerName = (input && input.value.trim()) ? input.value.trim() : 'Genç Çırak';
-      playWoodClick();
+      const inp = document.getElementById('inp-name');
+      state.playerName = (inp && inp.value.trim()) ? inp.value.trim() : 'Genç Çırak';
+      AudioEngine.tap();
       state.screen = 'map';
       render();
     }
 
-    // --- Stage 2: 5-Craft Bazaar Map + Stage 5: 5/5 Completion Summary ---
-    function renderMap() {
-      const allDone = state.completedCrafts.length === 5;
+    // --- Ekran 2: Çarşı Haritası ---
+    function viewMap() {
+      const allDone = state.completed.length === 5;
       return `
-        <section class="screen-enter">
-          <div class="text-center mb-6 sm:mb-7">
-            <h2 class="font-title heading-section font-bold text-[#f0cf82] mb-2">Hangi dükkâna uğramak istersin?</h2>
-            <p class="body-fluid text-[#d9ccb2]">
-              Merhaba <span class="text-[#f0cf82] font-semibold">${escapeHtml(state.playerName)}</span>! Sıra sana ait; beş zanaat dükkânını da tamamla.
+        <section class="screen-in">
+          <div class="text-center mb-6">
+            <h2 class="font-title text-2xl sm:text-3xl font-bold text-[#f5d88a] mb-1">Çarşı Haritası</h2>
+            <p class="text-sm text-[#d9ccb2]">
+              <strong class="text-[#f5d88a]">${esc(state.playerName)}</strong>, kalan hak: <strong>${state.lives}/${state.maxLives}</strong> • Puan: <strong>${state.score}</strong>
             </p>
           </div>
 
-          <div class="craft-grid">
-            ${CRAFTS.map((craft) => {
-              const done = state.completedCrafts.includes(craft.id);
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            ${CRAFTS.map(c => {
+              const done = state.completed.includes(c.id);
+              const diffColor = c.difficulty === 'Zor' ? 'bg-[#8f1d21]/80 text-[#ffe8e8]' : c.difficulty === 'Orta' ? 'bg-[#875e1c]/80 text-[#fff3d1]' : 'bg-[#0f6b4b]/80 text-[#d8f3e7]';
               return `
-                <button type="button" onclick="openShop('${craft.id}')"
-                  class="arch-card ${done ? 'completed' : ''} p-5 pt-7 flex flex-col items-center text-center cursor-pointer w-full">
-                  <div class="craft-card-badge mb-3 flex items-center justify-center w-16 h-16 rounded-full bg-[#1d120b]/80 border border-[#c89d4c]/60">
-                    ${getCraftBadgeIcon(craft.id)}
+                <button type="button" onclick="openShop('${c.id}')"
+                  class="craft-card ${done ? 'done' : ''} p-5 pt-7 flex flex-col items-center text-center cursor-pointer w-full">
+                  <div class="w-16 h-16 shrink-0 rounded-full bg-[#1a100a]/85 border border-[#d4a64a]/60 flex items-center justify-center mb-0 sm:mb-3">
+                    ${badgeSvg(c.id)}
                   </div>
-                  <div class="craft-card-meta">
-                    <h3 class="font-title text-base font-bold text-[#f4d892] mb-1">${craft.name}</h3>
-                    <p class="text-xs text-[#cbb893] mb-0 sm:mb-4">${craft.subtitle}</p>
+                  <div class="flex-1 min-w-0">
+                    <span class="inline-block text-[10px] px-2 py-0.5 rounded-full font-bold mb-1 ${diffColor}">${c.difficulty}</span>
+                    <h3 class="font-title text-base font-bold text-[#f5d88a]">${c.name}</h3>
+                    <p class="text-xs text-[#cbb893] mb-0 sm:mb-3">${c.tag}</p>
                   </div>
-                  <div class="craft-card-action mt-auto">
+                  <div class="shrink-0 mt-0 sm:mt-auto">
                     ${done
-                      ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#e6be63] text-[#21160b] text-xs font-bold">
-                           ✓ Tamamlandı
-                         </span>`
-                      : `<span class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#0f3a42] border border-[#c89d4c]/70 text-[#f6eedc] text-xs font-semibold">
-                           Dükkâna gir ›
-                         </span>`
+                      ? `<span class="inline-flex items-center px-3 py-1 rounded-full bg-[#34d399] text-[#052e22] text-xs font-extrabold">✓ Mühürlü</span>`
+                      : `<span class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#0e3d46] border border-[#d4a64a]/70 text-[#f8f1e1] text-xs font-semibold">Gir ›</span>`
                     }
                   </div>
                 </button>
@@ -1119,12 +913,11 @@
 
           ${allDone ? `
             <div class="mt-8 text-center">
-              <div class="inline-block parchment-card rounded-2xl px-6 py-5 max-w-xl w-full">
-                <p class="font-title text-lg font-bold text-[#0f3a42] mb-1">5 / 5 Ustalık Mührü Tamamlandı!</p>
-                <p class="text-sm text-[#4a3b2c] mb-4">Çırağın ustalık yolculuğundaki beş görevi de başarıyla bitirdin. Şimdi tarihsel değişimi görme zamanı.</p>
-                <button type="button" onclick="goToTransition()"
-                  class="btn-brass px-7 py-3 rounded-xl font-bold cursor-pointer w-full sm:w-auto">
-                  Tarihsel Değişimi Gör ›
+              <div class="parchment-panel rounded-2xl p-6 max-w-xl mx-auto">
+                <h3 class="font-title text-xl font-bold text-[#0e3d46] mb-1">Tüm Mühürler Toplandı!</h3>
+                <p class="text-sm text-[#493a2b] mb-4">Toplam Puan: <strong>${state.score}</strong>. Şimdi tarihsel değişimi ve final kararını görme zamanı.</p>
+                <button type="button" onclick="goTransition()" class="btn-brass px-7 py-3 rounded-xl font-bold cursor-pointer">
+                  Tarihsel Değişime Geç ›
                 </button>
               </div>
             </div>
@@ -1133,107 +926,162 @@
       `;
     }
 
-    function openShop(craftId) {
-      playDoorOpen();
-      state.activeCraftId = craftId;
+    function openShop(id) {
+      if (state.completed.includes(id)) {
+        AudioEngine.tap();
+        return;
+      }
+      AudioEngine.tap();
+      state.activeId = id;
       state.shopStep = 'observe';
-      state.selectedOptionId = null;
-      state.puzzleFeedback = null;
-      state.showWrongModal = false;
+      state.quizFeedback = null;
+      state.orderFeedback = null;
+      state.locked = false;
       state.screen = 'shop';
       render();
     }
 
-    // --- Stage 3 & Stage 4: Observation Puzzle & Wrong-Answer Restart Modal ---
-    function renderShop() {
-      const craft = CRAFTS.find(c => c.id === state.activeCraftId);
-      if (!craft) return renderMap();
+    // --- Ekran 3: 2 Aşamalı Atölye Sınavı ---
+    function viewShop() {
+      const c = CRAFTS.find(x => x.id === state.activeId);
+      if (!c) return viewMap();
 
       return `
-        <section class="screen-enter max-w-3xl mx-auto">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <button type="button" onclick="backToMap()"
-              class="inline-flex items-center gap-1 text-xs sm:text-sm text-[#f0cf82] hover:underline cursor-pointer min-h-[44px] px-1">
-              ← Çarşı Haritasına Dön
+        <section class="screen-in max-w-3xl mx-auto">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <button type="button" onclick="backMap()" class="text-xs sm:text-sm text-[#f5d88a] hover:underline cursor-pointer min-h-[40px]">
+              ← Haritaya Dön
             </button>
-            <span class="text-xs px-3 py-1 rounded-full bg-[#0f3a42] border border-[#c89d4c]/60 text-[#f0cf82] font-semibold">
-              ${state.shopStep === 'observe' ? 'Gözlem Görevi' : state.shopStep === 'puzzle' ? 'Gözlem Bulmacası' : 'Görev Tamamlandı'}
-            </span>
+            <div class="flex items-center gap-2">
+              ${state.shopStep === 'quiz' ? `
+                <span id="quiz-timer" class="px-3 py-1 rounded-full bg-[#24160e] border border-[#d4a64a] text-[#f5d88a] text-xs font-extrabold ${state.timer <= 6 ? 'timer-urgent' : ''}">
+                  ${state.timer}s
+                </span>
+              ` : ''}
+              <span class="px-3 py-1 rounded-full bg-[#0e3d46] border border-[#d4a64a]/60 text-[#f5d88a] text-xs font-semibold">
+                ${state.shopStep === 'observe' ? 'Gözlem' : state.shopStep === 'quiz' ? 'Aşama 1/2: Soru' : state.shopStep === 'order' ? 'Aşama 2/2: Sıralama' : 'Tamamlandı'}
+              </span>
+            </div>
           </div>
 
-          <div class="parchment-card rounded-2xl p-5 sm:p-8">
+          <div class="parchment-panel rounded-2xl p-5 sm:p-8 ${state.quizFeedback?.err || state.orderFeedback?.err ? 'shake' : ''}">
             <div class="text-center mb-4">
-              <h2 class="font-title heading-section font-bold text-[#2b2118]">${craft.name} Dükkânı</h2>
-              <p class="text-xs sm:text-sm text-[#6a5337]">${craft.subtitle}</p>
+              <h2 class="font-title text-xl sm:text-2xl font-bold text-[#271d14]">${c.name} Atölyesi</h2>
+              <p class="text-xs text-[#6a5337]">Zorluk: <strong>${c.difficulty}</strong> • ${c.tag}</p>
             </div>
 
             ${state.shopStep === 'observe' ? `
-              <div class="mb-5">${getCraftSceneIllustration(craft.id)}</div>
-              <p class="body-fluid text-[#3b2d1f] mb-4">
-                “${craft.masterIntro}”
-              </p>
-              <div class="rounded-xl bg-[#0f3a42] text-[#f6eedc] p-4 border border-[#c89d4c] mb-5">
-                <div class="text-[11px] font-bold tracking-wider text-[#f0cf82] uppercase mb-1">Gözlem Görevi</div>
-                <p class="text-sm">${craft.observationHint}</p>
+              <div class="mb-4">${sceneSvg(c.id)}</div>
+              <div class="flex items-start gap-3 sm:gap-4 bg-white/80 border-2 border-[#d4a64a] rounded-2xl p-3.5 sm:p-4 mb-4">
+                ${guideSvg()}
+                <div class="min-w-0 flex-1">
+                  <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#9c2227] text-[#f8f1e1] mb-1">
+                    Lonca Rehberi
+                  </span>
+                  <p class="text-sm sm:text-base text-[#271d14] leading-snug">
+                    “Hoş geldin genç çırak! <strong>${c.name}</strong> atölyesindesin. ${c.intro}”
+                  </p>
+                </div>
+              </div>
+              <div class="rounded-xl bg-[#0e3d46] text-[#f8f1e1] p-4 border border-[#d4a64a] mb-5 text-sm">
+                <strong class="text-[#f5d88a] block text-xs uppercase tracking-wider mb-1">Gözlem İpucu</strong>
+                ${c.hint}
               </div>
               <div class="text-center">
-                <button type="button" onclick="startPuzzle()" class="btn-brass px-7 py-3 rounded-xl font-bold cursor-pointer w-full sm:w-auto">
-                  Bulmacaya Geç ›
+                <button type="button" onclick="startQuiz()" class="btn-brass px-8 py-3 rounded-xl font-bold cursor-pointer w-full sm:w-auto">
+                  Süreli Soruya Başla (20 sn) ›
                 </button>
               </div>
             ` : ''}
 
-            ${state.shopStep === 'puzzle' ? `
-              <div class="mb-4 opacity-90">${getCraftSceneIllustration(craft.id)}</div>
-              <div class="text-center mb-4">
-                <h3 class="font-title text-base sm:text-xl font-bold text-[#0f3a42] mb-1">${craft.question}</h3>
-                <p class="text-xs sm:text-sm text-[#66533c]">Gözleminden hatırla ve doğru kartı seç.</p>
+            ${state.shopStep === 'quiz' ? `
+              <div class="mb-4 opacity-90">${sceneSvg(c.id)}</div>
+              <h3 class="font-title text-base sm:text-lg font-bold text-[#0e3d46] text-center mb-4">${c.q1.text}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                ${c.q1.options.map(o => `
+                  <button type="button" ${state.locked ? 'disabled' : ''} onclick="answerQuiz('${o.id}')"
+                    class="p-4 rounded-xl border-2 border-[#d4a64a] bg-white/90 hover:border-[#0e3d46] text-left font-semibold text-sm text-[#271d14] transition cursor-pointer disabled:opacity-60">
+                    ${o.label}
+                  </button>
+                `).join('')}
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-4">
-                ${craft.options.map(opt => {
-                  const isSel = state.selectedOptionId === opt.id;
-                  const ring = isSel
-                    ? (opt.correct ? 'border-[#0f6b4b] bg-[#dff4eb]' : 'border-[#9e2a2b] bg-[#fbe8e8]')
-                    : 'border-[#c89d4c] bg-white/85';
-                  return `
-                    <button type="button" ${state.showWrongModal ? 'disabled' : ''} onclick="answerPuzzle('${opt.id}')"
-                      class="opt-btn p-3.5 sm:p-4 rounded-xl border-2 ${ring} flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-3 sm:gap-2 ${state.showWrongModal ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'} w-full">
-                      ${getOptionIcon(opt.icon)}
-                      <span class="font-semibold text-sm text-[#2b2118] text-left sm:text-center">${opt.label}</span>
+              ${state.quizFeedback ? `
+                <div class="p-3.5 rounded-xl text-sm font-medium text-center mb-3 ${state.quizFeedback.ok ? 'bg-[#d8f3e7] text-[#14533c] border border-[#1d7a58]' : 'bg-[#fbe8e8] text-[#7f1d1d] border border-[#b91c1c]'}">
+                  ${state.quizFeedback.text}
+                </div>
+                ${state.quizFeedback.ok ? `
+                  <div class="text-center">
+                    <button type="button" onclick="startOrderTask()" class="btn-brass px-7 py-3 rounded-xl font-bold cursor-pointer">
+                      2. Aşama: Üretim Sıralaması ›
                     </button>
-                  `;
-                }).join('')}
+                  </div>
+                ` : ''}
+              ` : ''}
+            ` : ''}
+
+            ${state.shopStep === 'order' ? `
+              <div class="text-center mb-4">
+                <h3 class="font-title text-lg font-bold text-[#0e3d46]">${c.orderTask.title}</h3>
+                <p class="text-xs sm:text-sm text-[#5c4832]">${c.orderTask.desc}</p>
               </div>
 
-              ${state.puzzleFeedback && state.puzzleFeedback.type === 'ok' ? `
-                <div class="p-3.5 rounded-xl text-sm font-medium text-center mb-4 bg-[#d8f3e7] text-[#14533c] border border-[#1d7a58]">
-                  ${state.puzzleFeedback.text}
-                </div>
-                <div class="text-center">
-                  <button type="button" onclick="claimSeal()" class="btn-brass px-7 py-3 rounded-xl font-bold cursor-pointer w-full sm:w-auto">
-                    Ustalık Mührünü Al ›
+              <!-- Selected Sequence -->
+              <div class="rounded-xl bg-[#ead9b7]/65 border border-[#b99148] p-3 mb-4 min-h-[72px]">
+                <div class="text-[11px] font-bold uppercase text-[#6a5337] mb-2">Seçilen Sıra (${state.userOrder.length}/3):</div>
+                ${state.userOrder.length === 0
+                  ? `<p class="text-xs text-[#7a6345] italic">Aşağıdaki adımlara doğru sırayla dokun...</p>`
+                  : `<div class="space-y-1.5">
+                      ${state.userOrder.map((step, i) => `
+                        <div class="flex items-center gap-2 text-xs sm:text-sm bg-white/90 px-3 py-2 rounded-lg border border-[#d4a64a]">
+                          <span class="w-6 h-6 rounded-full bg-[#0e3d46] text-[#f5d88a] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+                          <span class="font-medium text-[#271d14]">${step.text}</span>
+                        </div>
+                      `).join('')}
+                    </div>`
+                }
+              </div>
+
+              <!-- Available Steps -->
+              <div class="space-y-2.5 mb-4">
+                ${state.shuffledOrder.filter(s => !state.userOrder.some(u => u.id === s.id)).map(s => `
+                  <button type="button" onclick="pickStep(${s.id})"
+                    class="w-full p-3.5 rounded-xl border-2 border-[#d4a64a] bg-white/90 hover:border-[#0e3d46] text-left text-sm font-semibold text-[#271d14] cursor-pointer transition">
+                    + ${s.text}
                   </button>
+                `).join('')}
+              </div>
+
+              ${state.orderFeedback ? `
+                <div class="p-3.5 rounded-xl text-sm font-medium text-center mb-3 ${state.orderFeedback.ok ? 'bg-[#d8f3e7] text-[#14533c] border border-[#1d7a58]' : 'bg-[#fbe8e8] text-[#7f1d1d] border border-[#b91c1c]'}">
+                  ${state.orderFeedback.text}
                 </div>
               ` : ''}
+
+              <div class="flex flex-wrap justify-center gap-3">
+                <button type="button" onclick="resetOrderPick()" class="btn-petrol px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">
+                  Sıfırla
+                </button>
+                ${state.userOrder.length === 3 ? `
+                  <button type="button" onclick="checkOrder()" class="btn-brass px-7 py-2.5 rounded-xl text-sm font-bold cursor-pointer">
+                    Sırayı Kontrol Et ›
+                  </button>
+                ` : ''}
+              </div>
             ` : ''}
 
             ${state.shopStep === 'reward' ? `
               <div class="text-center py-4">
-                <div class="w-20 h-20 mx-auto mb-4 flex items-center justify-center seal-pop">
-                  <svg class="w-20 h-20" viewBox="0 0 36 36" fill="none">
-                    <polygon points="11,2 25,2 34,11 34,25 25,34 11,34 2,25 2,11" fill="#e6be63" stroke="#8a5e18" stroke-width="1.5"/>
-                    <polygon points="12.5,5.5 23.5,5.5 30.5,12.5 30.5,23.5 23.5,30.5 12.5,30.5 5.5,23.5 5.5,12.5" fill="#9a6b1e" stroke="#f6da8b" stroke-width="1"/>
-                    <path d="M18 9l2.4 5.2L26 16l-4 3.7.9 5.6L18 22.6 13.1 25.3l.9-5.6-4-3.7 5.6-1.8L18 9z" fill="#ffebae"/>
-                  </svg>
+                <div class="w-20 h-20 mx-auto mb-3 flex items-center justify-center seal-pop">
+                  ${sealSvg(true, true)}
                 </div>
-                <h3 class="font-title text-2xl font-bold text-[#0f3a42] mb-1">Ustalık Mührü Kazanıldı!</h3>
-                <p class="text-sm text-[#574430] mb-5">Kazanılan ürün: <strong>${craft.product}</strong></p>
+                <h3 class="font-title text-2xl font-bold text-[#0e3d46] mb-1">Ustalık Mührü Kazanıldı!</h3>
+                <p class="text-sm text-[#493a2b] mb-5">Ürün: <strong>${c.product}</strong> • Toplam Puan: <strong>${state.score}</strong></p>
                 <div class="flex flex-col sm:flex-row justify-center gap-3">
-                  <button type="button" onclick="backToMap()" class="btn-petrol px-6 py-3 rounded-xl font-bold cursor-pointer">
+                  <button type="button" onclick="backMap()" class="btn-petrol px-6 py-3 rounded-xl font-bold cursor-pointer">
                     Çarşıya Dön ›
                   </button>
-                  ${state.completedCrafts.length === 5 ? `
-                    <button type="button" onclick="goToTransition()" class="btn-brass px-6 py-3 rounded-xl font-bold cursor-pointer">
+                  ${state.completed.length === 5 ? `
+                    <button type="button" onclick="goTransition()" class="btn-brass px-6 py-3 rounded-xl font-bold cursor-pointer">
                       Tarihsel Değişimi Gör ›
                     </button>
                   ` : ''}
@@ -1242,20 +1090,15 @@
             ` : ''}
           </div>
 
-          ${state.showWrongModal ? `
-            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-              <div class="parchment-card screen-enter rounded-2xl p-6 sm:p-8 max-w-md w-full text-center border-2 border-[#c89d4c] shadow-2xl">
-                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[#7f1d1d] border-2 border-[#e5c171] flex items-center justify-center text-[#f6eedc] shadow-inner">
-                  <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-                </div>
-                <h3 class="font-title text-xl sm:text-2xl font-bold text-[#7f1d1d] mb-2">Yanlış Cevap!</h3>
-                <p class="body-fluid text-[#3b2d1f] mb-6">
-                  Yanlış cevap! Çıraklık sınavında bir hata yaptın. Çarşıya en baştan dönüp yeniden denemelisin.
+          ${state.gameOver ? `
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+              <div class="parchment-panel screen-in rounded-2xl p-6 sm:p-8 max-w-md w-full text-center">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-[#8f1d21] border-2 border-[#f5d88a] flex items-center justify-center text-[#f8f1e1] text-2xl font-bold">✕</div>
+                <h3 class="font-title text-2xl font-bold text-[#8f1d21] mb-2">Hakların Tükendi!</h3>
+                <p class="text-sm text-[#3b2d1f] mb-6">
+                  Çıraklık sınavında 5 hakkını da kaybettin. Topladığın puan: <strong>${state.score}</strong>. Çarşıya yeniden dönüp daha dikkatli dene!
                 </p>
-                <button type="button" onclick="resetGame()" class="btn-brass px-7 py-3 rounded-xl font-bold cursor-pointer w-full sm:w-auto">
+                <button type="button" onclick="resetGame()" class="btn-brass px-8 py-3 rounded-xl font-bold cursor-pointer w-full">
                   Baştan Başla
                 </button>
               </div>
@@ -1265,179 +1108,175 @@
       `;
     }
 
-    function backToMap() {
-      playWoodClick();
+    function backMap() {
+      clearQuizTimer();
+      AudioEngine.tap();
       state.screen = 'map';
       render();
     }
 
-    function startPuzzle() {
-      playWoodClick();
-      state.shopStep = 'puzzle';
-      state.showWrongModal = false;
+    function startQuiz() {
+      AudioEngine.tap();
+      state.shopStep = 'quiz';
+      state.quizFeedback = null;
+      state.locked = false;
+      render();
+      startQuizTimer();
+    }
+
+    function handleMistake(msg) {
+      AudioEngine.wrong();
+      state.lives--;
+      state.wrongCount++;
+      if (state.lives <= 0) {
+        state.lives = 0;
+        state.gameOver = true;
+        clearQuizTimer();
+      }
+      if (state.shopStep === 'quiz') {
+        state.quizFeedback = { ok: false, err: true, text: `${msg} (Kalan hak: ${state.lives})` };
+        if (!state.gameOver) startQuizTimer();
+      } else if (state.shopStep === 'order') {
+        state.orderFeedback = { ok: false, err: true, text: `${msg} (Kalan hak: ${state.lives})` };
+        state.userOrder = [];
+      }
       render();
     }
 
-    function answerPuzzle(optionId) {
-      if (state.showWrongModal) return;
-      const craft = CRAFTS.find(c => c.id === state.activeCraftId);
-      const opt = craft.options.find(o => o.id === optionId);
-      state.selectedOptionId = optionId;
-
-      if (opt && opt.correct) {
-        playSuccessChime();
-        state.puzzleFeedback = { type: 'ok', text: craft.correctFeedback };
+    function answerQuiz(optId) {
+      if (state.locked || state.gameOver) return;
+      const c = CRAFTS.find(x => x.id === state.activeId);
+      const opt = c.q1.options.find(o => o.id === optId);
+      if (opt && opt.ok) {
+        clearQuizTimer();
+        AudioEngine.correct();
+        state.locked = true;
+        const bonus = 100 + state.timer * 5;
+        state.score += bonus;
+        state.quizFeedback = { ok: true, text: `${c.q1.note} (+${bonus} Puan)` };
+        render();
       } else {
-        playWrongBuzz();
-        state.puzzleFeedback = { type: 'err', text: 'Yanlış cevap! Çıraklık sınavında bir hata yaptın.' };
-        state.showWrongModal = true;
+        handleMistake('Yanlış cevap! Tekrar dene.');
       }
+    }
+
+    function startOrderTask() {
+      AudioEngine.tap();
+      const c = CRAFTS.find(x => x.id === state.activeId);
+      state.shopStep = 'order';
+      state.shuffledOrder = shuffle(c.orderTask.steps);
+      state.userOrder = [];
+      state.orderFeedback = null;
       render();
     }
 
-    function claimSeal() {
-      if (state.activeCraftId && !state.completedCrafts.includes(state.activeCraftId)) {
-        state.completedCrafts.push(state.activeCraftId);
-        state.lastStampedId = state.activeCraftId;
+    function pickStep(stepId) {
+      const s = state.shuffledOrder.find(x => x.id === stepId);
+      if (s && !state.userOrder.some(u => u.id === stepId)) {
+        AudioEngine.tap();
+        state.userOrder.push(s);
+        state.orderFeedback = null;
+        render();
       }
-      playSealStamp();
-      state.shopStep = 'reward';
+    }
+
+    function resetOrderPick() {
+      AudioEngine.tap();
+      state.userOrder = [];
+      state.orderFeedback = null;
       render();
     }
 
-    // --- Stage 6: Historical Industrialization Comparison ---
-    function goToTransition() {
-      playWoodClick();
+    function checkOrder() {
+      const correct = state.userOrder[0].id === 1 && state.userOrder[1].id === 2 && state.userOrder[2].id === 3;
+      if (correct) {
+        AudioEngine.stamp();
+        state.score += 100;
+        if (!state.completed.includes(state.activeId)) {
+          state.completed.push(state.activeId);
+          state.lastStamp = state.activeId;
+        }
+        state.shopStep = 'reward';
+        render();
+      } else {
+        handleMistake('Sıralama yanlış! İpucu: önce hazırlık, sonra uygulama, en son bitirme.');
+      }
+    }
+
+    // --- Ekran 4: Tarihsel Değişim ---
+    function goTransition() {
+      AudioEngine.tap();
       state.screen = 'transition';
       render();
     }
 
-    function renderTransition() {
+    function viewTransition() {
       return `
-        <section class="screen-enter max-w-4xl mx-auto">
-          <div class="parchment-card rounded-2xl p-6 sm:p-9">
-            <div class="text-center mb-6">
-              <span class="inline-block px-3 py-1 rounded-full bg-[#0f3a42] text-[#f0cf82] text-xs font-semibold mb-2">5/5 MÜHÜR TAMAMLANDI</span>
-              <h2 class="font-title heading-section font-bold text-[#2b2118]">Zaman İlerliyor</h2>
-              <p class="body-fluid text-[#54422f]">Üretim biçimleri zamanla dönüşür...</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch mb-6">
-              <div class="rounded-xl border-2 border-[#c89d4c] bg-[#efe1c1] p-4 flex flex-col">
-                <svg viewBox="0 0 360 180" class="w-full h-auto rounded-lg mb-3 border border-[#b0873c]">
-                  <rect width="360" height="180" fill="#2c2219"/>
-                  <path d="M90 180 L90 55 Q180 5 270 55 L270 180 Z" fill="#4f3926"/>
-                  <path d="M135 180 L135 72 Q180 35 225 72 L225 180 Z" fill="#e6c069" opacity="0.5"/>
-                  <rect x="0" y="145" width="360" height="35" fill="#1e150e"/>
-                  <circle cx="155" cy="122" r="10" fill="#e2b992"/>
-                  <rect x="145" y="132" width="20" height="24" rx="4" fill="#6b3e24"/>
-                  <circle cx="205" cy="122" r="10" fill="#e2b992"/>
-                  <rect x="195" y="132" width="20" height="24" rx="4" fill="#0f3a42"/>
-                </svg>
-                <h3 class="font-title text-base font-bold text-[#2b2118] mb-1">El Emeği ve Usta-Çırak İlişkisi</h3>
-                <p class="text-xs sm:text-sm text-[#4a3b2c]">Her eser sabırla, elle ve kuşaktan kuşağa aktarılan bilgiyle şekillenir.</p>
+        <section class="screen-in max-w-4xl mx-auto">
+          <div class="parchment-panel rounded-2xl p-6 sm:p-9 text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-[#0e3d46] text-[#f5d88a] text-xs font-bold mb-2">5/5 MÜHÜR TAMAMLANDI</span>
+            <h2 class="font-title text-2xl sm:text-3xl font-bold text-[#271d14] mb-2">Zaman İlerliyor</h2>
+            <p class="text-sm text-[#54422f] mb-6">Sanayileşme ve makineleşme, el emeği zanaatların geleceğini zorlaştırdı.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 text-left">
+              <div class="rounded-xl border-2 border-[#d4a64a] bg-[#efe1c1] p-4">
+                <h3 class="font-title font-bold text-[#271d14] mb-1">El Emeği ve Usta-Çırak</h3>
+                <p class="text-xs sm:text-sm text-[#4a3b2c]">Her eser sabırla, elle ve kuşaktan kuşağa aktarılan tecrübeyle üretilir.</p>
               </div>
-
-              <div class="rounded-xl border-2 border-[#6e7679] bg-[#d9dcdd] p-4 flex flex-col">
-                <svg viewBox="0 0 360 180" class="w-full h-auto rounded-lg mb-3 border border-[#5f676a]">
-                  <rect width="360" height="180" fill="#4b5357"/>
-                  <rect x="40" y="75" width="280" height="90" fill="#32383b"/>
-                  <polygon points="40,75 110,45 110,75 180,45 180,75 250,45 250,75" fill="#3d4447"/>
-                  <rect x="272" y="25" width="26" height="55" fill="#252a2c"/>
-                  <circle cx="285" cy="18" r="14" fill="#9ea6aa" opacity="0.5"/>
-                  <circle cx="305" cy="12" r="18" fill="#9ea6aa" opacity="0.35"/>
-                  <g fill="#7d868a">
-                    <rect x="65" y="100" width="38" height="28"/>
-                    <rect x="125" y="100" width="38" height="28"/>
-                    <rect x="185" y="100" width="38" height="28"/>
-                    <rect x="245" y="100" width="38" height="28"/>
-                  </g>
-                </svg>
-                <h3 class="font-title text-base font-bold text-[#2b3033] mb-1">Sanayileşme ve Makineleşme</h3>
-                <p class="text-xs sm:text-sm text-[#3f464a]">Hızlı seri üretim arttı; el emeği zanaatların talepleri ve koşulları değişti.</p>
+              <div class="rounded-xl border-2 border-[#6e7679] bg-[#d9dcdd] p-4">
+                <h3 class="font-title font-bold text-[#2b3033] mb-1">Makineleşme ve Seri Üretim</h3>
+                <p class="text-xs sm:text-sm text-[#3f464a]">Hızlı üretim arttı; geleneksel atölyelerin yaşayabilmesi için destek gerekir.</p>
               </div>
             </div>
-
-            <div class="text-center">
-              <p class="text-sm text-[#4a3b2c] mb-5 font-medium">
-                Sanayileşme, üretim yöntemlerini ve talepleri değiştirdi. Şimdi zor bir karar seni bekliyor.
-              </p>
-              <button type="button" onclick="goToFuture()" class="btn-brass px-7 py-3 rounded-xl font-bold cursor-pointer w-full sm:w-auto">
-                Çarşının Geleceğine Geç ›
-              </button>
-            </div>
+            <button type="button" onclick="goFuture()" class="btn-brass px-8 py-3 rounded-xl font-bold cursor-pointer">
+              Çarşının Geleceğine Geç ›
+            </button>
           </div>
         </section>
       `;
     }
 
-    // --- Stage 7a: Wrought-Iron Lantern Final Choice ---
-    function goToFuture() {
-      playWoodClick();
+    // --- Ekran 5: Final Seçimi ---
+    function goFuture() {
+      AudioEngine.tap();
       state.screen = 'future';
       render();
     }
 
-    function selectFutureCraft(id) {
+    function pickFuture(id) {
+      AudioEngine.tap();
       state.futureChoice = id;
-      playLanternWind();
       render();
     }
 
-    function renderFuture() {
-      const yLit = state.futureChoice === null || state.futureChoice === 'yorgancilik';
-      const sLit = state.futureChoice === null || state.futureChoice === 'sedefkarlik';
-      const chosen = state.futureChoice !== null;
-
+    function viewFuture() {
+      const yLit = !state.futureChoice || state.futureChoice === 'yorgancilik';
+      const sLit = !state.futureChoice || state.futureChoice === 'sedefkarlik';
       return `
-        <section class="screen-enter max-w-4xl mx-auto">
+        <section class="screen-in max-w-4xl mx-auto">
           <div class="text-center mb-6">
-            <span class="inline-block px-3 py-1 rounded-full bg-[#0f3a42] border border-[#c89d4c]/70 text-[#f0cf82] text-xs font-semibold mb-2">FİNAL SEÇİMİ</span>
-            <h2 class="font-title heading-section font-bold text-[#f0cf82] mb-2">Çarşının Geleceği</h2>
-            <p class="body-fluid text-[#d9ccb2]">
-              İlgi gösterdiğin iki zanaat finale kaldı. Olanaklar sınırlı; önceliği hangisine verirsin?
-            </p>
+            <h2 class="font-title text-2xl sm:text-3xl font-bold text-[#f5d88a] mb-1">Çarşının Geleceği</h2>
+            <p class="text-sm text-[#d9ccb2]">Kaynaklar sınırlı. Hangi zanaatın ışığını yaşatacaksın?</p>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-            <div class="rounded-t-[120px] rounded-b-2xl border-2 p-6 pt-8 text-center transition-all duration-500 ${state.futureChoice === 'yorgancilik' ? 'border-[#f0cf82] bg-[#4a2f15] shadow-[0_0_30px_rgba(240,207,130,0.28)]' : state.futureChoice === 'sedefkarlik' ? 'border-[#5a6164] bg-[#2a2d2e] opacity-75 grayscale' : 'border-[#c89d4c] bg-[#362316]'}">
-              ${getLanternSvg(yLit)}
-              <div class="mt-3 mb-3 flex justify-center">${getCraftBadgeIcon('yorgancilik')}</div>
-              <h3 class="font-title text-xl font-bold text-[#f4d892] mb-1">Yorgancılık</h3>
-              ${chosen ? `
-                <p class="text-xs font-semibold mb-4 ${state.futureChoice === 'yorgancilik' ? 'text-[#ffe59e]' : 'text-[#b6bcc0]'}">
-                  ${state.futureChoice === 'yorgancilik' ? 'Öncelik verildi • Işık yanıyor' : 'Öncelik verilmedi • Işık söndü'}
-                </p>
-              ` : `<p class="text-xs text-[#cbb893] mb-4">Kumaş, dikiş ve geometrik el emeği</p>`}
-              <button type="button" onclick="selectFutureCraft('yorgancilik')"
-                class="btn-brass px-6 py-2.5 rounded-xl font-bold text-sm cursor-pointer w-full sm:w-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
+            <div class="rounded-t-[110px] rounded-b-2xl border-2 p-6 pt-8 text-center transition ${state.futureChoice === 'yorgancilik' ? 'border-[#f5d88a] bg-[#4a2f15]' : state.futureChoice === 'sedefkarlik' ? 'border-[#5a6164] bg-[#2a2d2e] opacity-65 grayscale' : 'border-[#d4a64a] bg-[#362316]'}">
+              ${lanternSvg(yLit)}
+              <h3 class="font-title text-xl font-bold text-[#f5d88a] mt-3 mb-2">Yorgancılık</h3>
+              <button type="button" onclick="pickFuture('yorgancilik')" class="btn-brass px-6 py-2.5 rounded-xl font-bold text-sm cursor-pointer w-full sm:w-auto">
                 Bu zanaatı yaşat ›
               </button>
             </div>
-
-            <div class="rounded-t-[120px] rounded-b-2xl border-2 p-6 pt-8 text-center transition-all duration-500 ${state.futureChoice === 'sedefkarlik' ? 'border-[#f0cf82] bg-[#16424a] shadow-[0_0_30px_rgba(240,207,130,0.28)]' : state.futureChoice === 'yorgancilik' ? 'border-[#5a6164] bg-[#2a2d2e] opacity-75 grayscale' : 'border-[#c89d4c] bg-[#113138]'}">
-              ${getLanternSvg(sLit)}
-              <div class="mt-3 mb-3 flex justify-center">${getCraftBadgeIcon('sedefkarlik')}</div>
-              <h3 class="font-title text-xl font-bold text-[#f4d892] mb-1">Sedefkârlık</h3>
-              ${chosen ? `
-                <p class="text-xs font-semibold mb-4 ${state.futureChoice === 'sedefkarlik' ? 'text-[#ffe59e]' : 'text-[#b6bcc0]'}">
-                  ${state.futureChoice === 'sedefkarlik' ? 'Öncelik verildi • Işık yanıyor' : 'Öncelik verilmedi • Işık söndü'}
-                </p>
-              ` : `<p class="text-xs text-[#cbb893] mb-4">Desen, kakma ve ışıldayan parçalar</p>`}
-              <button type="button" onclick="selectFutureCraft('sedefkarlik')"
-                class="btn-brass px-6 py-2.5 rounded-xl font-bold text-sm cursor-pointer w-full sm:w-auto">
+            <div class="rounded-t-[110px] rounded-b-2xl border-2 p-6 pt-8 text-center transition ${state.futureChoice === 'sedefkarlik' ? 'border-[#f5d88a] bg-[#16424a]' : state.futureChoice === 'yorgancilik' ? 'border-[#5a6164] bg-[#2a2d2e] opacity-65 grayscale' : 'border-[#d4a64a] bg-[#113138]'}">
+              ${lanternSvg(sLit)}
+              <h3 class="font-title text-xl font-bold text-[#f5d88a] mt-3 mb-2">Sedefkârlık</h3>
+              <button type="button" onclick="pickFuture('sedefkarlik')" class="btn-brass px-6 py-2.5 rounded-xl font-bold text-sm cursor-pointer w-full sm:w-auto">
                 Bu zanaatı yaşat ›
               </button>
             </div>
           </div>
-
-          ${chosen ? `
-            <div class="parchment-card rounded-2xl p-5 text-center max-w-2xl mx-auto">
-              <p class="text-sm text-[#3d2e20] mb-4">
-                <strong>Kültürel mirası yaşatmak için kaynak ve destek gerekir.</strong>
-                Işığın sönmesi gerçek tarihte kesin yok oluş değil, bu simülasyondaki örnek bir seçim sonucudur.
-              </p>
-              <button type="button" onclick="goToCertificate()" class="btn-petrol px-7 py-3 rounded-xl font-bold cursor-pointer w-full sm:w-auto">
+          ${state.futureChoice ? `
+            <div class="parchment-panel rounded-2xl p-5 text-center max-w-2xl mx-auto">
+              <p class="text-sm text-[#3d2e20] mb-4">Kültürel mirası yaşatmak bilinçli destek ve çaba ister.</p>
+              <button type="button" onclick="goCertificate()" class="btn-petrol px-8 py-3 rounded-xl font-bold cursor-pointer">
                 Ustalık Belgesini Al ›
               </button>
             </div>
@@ -1446,72 +1285,85 @@
       `;
     }
 
-    // --- Stage 7b: Printable Master Certificate ---
-    function goToCertificate() {
-      playCertificateFanfare();
+    // --- Ekran 6: Ustalık Belgesi ---
+    function goCertificate() {
+      AudioEngine.stamp();
       state.screen = 'certificate';
       render();
     }
 
-    function renderCertificate() {
-      const chosenName = state.futureChoice === 'sedefkarlik' ? 'Sedefkârlık' : 'Yorgancılık';
+    function viewCertificate() {
+      const rank = getRankTitle();
+      const chosen = state.futureChoice === 'sedefkarlik' ? 'Sedefkârlık' : 'Yorgancılık';
       return `
-        <section class="screen-enter max-w-3xl mx-auto">
-          <div class="parchment-card cert-frame rounded-2xl p-7 sm:p-12 text-center">
-            <p class="text-xs font-bold tracking-[0.22em] text-[#8a6523] uppercase mb-2">USTALAR ÇARŞISI</p>
-            <h2 class="font-title heading-hero font-extrabold text-[#0f3a42] mb-2">USTALIK BELGESİ</h2>
-            <div class="w-32 h-0.5 bg-[#c89d4c] mx-auto mb-6"></div>
+        <section class="screen-in max-w-3xl mx-auto">
+          <div class="parchment-panel cert-frame rounded-2xl p-7 sm:p-11 text-center">
+            <p class="text-xs font-bold tracking-[0.22em] text-[#875e1c] uppercase mb-1">USTALAR ÇARŞISI</p>
+            <h2 class="font-title text-2xl sm:text-4xl font-extrabold text-[#0e3d46] mb-2">USTALIK BELGESİ</h2>
+            <div class="w-32 h-0.5 bg-[#d4a64a] mx-auto mb-5"></div>
 
-            <p class="text-sm text-[#5c4832] mb-1">Bu belge, beş kadim zanaatın bilgisini keşfeden</p>
-            <p class="font-title text-2xl sm:text-3xl font-bold text-[#2b2118] mb-2">${escapeHtml(state.playerName || 'Genç Çırak')}</p>
-            <p class="text-sm text-[#5c4832] max-w-lg mx-auto mb-7">
-              adlı çırağa; sabır, gözlem ve kültürel mirası koruma bilincinden dolayı verilmiştir.
-              Final seçiminde öncelik verdiği zanaat: <strong>${chosenName}</strong>.
-            </p>
+            <p class="text-sm text-[#5c4832] mb-1">Beş kadim zanaat sınavını başarıyla tamamlayan</p>
+            <p class="font-title text-2xl sm:text-3xl font-bold text-[#271d14] mb-1">${esc(state.playerName)}</p>
+            <p class="inline-block px-3 py-1 rounded-full bg-[#0e3d46] text-[#f5d88a] text-xs font-bold mb-5">Unvan: ${rank}</p>
 
-            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 justify-items-center mb-8">
-              ${CRAFTS.map(c => `
-                <div class="flex flex-row sm:flex-col items-center justify-center gap-2 sm:gap-1.5 w-full sm:w-auto">
-                  <div class="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center">${getSealSvg(true, false)}</div>
-                  <span class="text-xs font-semibold text-[#3a2c1e]">${c.name}</span>
-                </div>
-              `).join('')}
+            <div class="grid grid-cols-3 gap-2 max-w-md mx-auto mb-6 text-xs">
+              <div class="rounded-xl bg-white/80 border border-[#d4a64a]/60 p-3">
+                <div class="font-bold text-base text-[#0e3d46]">${state.score}</div>
+                <div class="text-[#5c4832]">Ustalık Puanı</div>
+              </div>
+              <div class="rounded-xl bg-white/80 border border-[#d4a64a]/60 p-3">
+                <div class="font-bold text-base text-[#0f6b4b]">${state.lives}/${state.maxLives}</div>
+                <div class="text-[#5c4832]">Kalan Hak</div>
+              </div>
+              <div class="rounded-xl bg-white/80 border border-[#d4a64a]/60 p-3">
+                <div class="font-bold text-base text-[#875e1c]">${chosen}</div>
+                <div class="text-[#5c4832]">Öncelik</div>
+              </div>
             </div>
 
-            <div class="no-print flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
-              <button type="button" onclick="resetGame()" class="btn-petrol px-6 py-3 rounded-xl font-bold cursor-pointer">
-                Tekrar Oyna
-              </button>
+            <div class="flex flex-wrap justify-center gap-3 mb-7">
+              ${CRAFTS.map(c => `<div class="flex flex-col items-center gap-1">${sealSvg(true, false)}<span class="text-[11px] font-semibold text-[#3a2c1e]">${c.name}</span></div>`).join('')}
             </div>
+
+            <button type="button" onclick="resetGame()" class="btn-petrol px-7 py-3 rounded-xl font-bold cursor-pointer">
+              Tekrar Oyna
+            </button>
           </div>
         </section>
       `;
     }
 
     function resetGame() {
-      playWoodClick();
+      clearQuizTimer();
+      AudioEngine.tap();
       state.screen = 'welcome';
-      state.completedCrafts = [];
-      state.activeCraftId = null;
+      state.lives = 5;
+      state.score = 0;
+      state.wrongCount = 0;
+      state.completed = [];
+      state.activeId = null;
       state.shopStep = 'observe';
-      state.selectedOptionId = null;
-      state.puzzleFeedback = null;
-      state.showWrongModal = false;
+      state.userOrder = [];
+      state.quizFeedback = null;
+      state.orderFeedback = null;
+      state.locked = false;
+      state.gameOver = false;
       state.futureChoice = null;
-      state.lastStampedId = null;
+      state.lastStamp = null;
       render();
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+    // Floating Dust Motes
+    (function initDust() {
+      const layer = document.getElementById('dust-layer');
+      if (!layer) return;
+      let html = '';
+      for (let i = 0; i < 24; i++) {
+        html += `<span class="dust-mote" style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;width:${(2.5+Math.random()*4.5).toFixed(1)}px;height:${(2.5+Math.random()*4.5).toFixed(1)}px;animation-duration:${(9+Math.random()*11).toFixed(1)}s;animation-delay:${(-Math.random()*14).toFixed(1)}s;"></span>`;
+      }
+      layer.innerHTML = html;
+    })();
 
-    // Initialize game
     render();
   </script>
 </body>
